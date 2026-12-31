@@ -20,24 +20,28 @@ dialog{color:white;width:min(400px,94vw);padding:24px}dialog::backdrop{backgroun
 #pad{touch-action:none;user-select:none}#pad button{padding:10px;min-width:45px}#pad div{text-align:center}#pad button:last-child{color:#ffdf61}
 @media(max-width:850px){main{margin:12px auto}.grid{grid-template-columns:1fr}header{margin-bottom:12px}header small,#logo{display:none}article{padding:6px}aside{display:grid;grid-template-columns:1fr 1fr;padding:10px;gap:10px}.hero{grid-row:span 2;padding:5px}#portrait{width:62px}.hero button{padding:5px}.hero .row{gap:0}#start{font-size:18px}select{padding:6px;font-size:14px}footer{font-size:12px}body.play aside{display:flex}body.play aside>:not(#start){display:none}.bar{font-size:12px;padding:4px}header button{padding:6px}}
 @media(pointer:coarse),(max-width:850px){body.play #pad{display:flex!important;margin-top:10px}}
+#roster{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:9px}
+#roster div{background:#30314f;border-left:4px solid;border-radius:6px;padding:6px 8px;font-size:14px}
+#roster span{display:block;font-size:12px;color:#e8e8ff}
+@media(max-width:600px){#roster div{font-size:11px;padding:4px}#roster span{font-size:11px}.bar{font-size:11px}}
 </style>
 <main>
 <header><div class="row"><canvas id="logo" width="40" height="40"></canvas><h1>放學<em>爆走社</em></h1><small>CAMPUS FUSE</small></div><div class="row"><button id="sound">音效 開</button><button id="help">玩法說明</button></div></header>
 <div class="grid"><article>
 <div class="bar"><span id="mapname">◆ 春日操場</span><b id="timer">02:00</b><span id="stats">1P ＋ 3 電腦</span></div>
 <div class="stage"><canvas id="field" width="680" height="520"></canvas><div id="shade"></div></div>
-<div class="row" id="pad"><div><button data-k="ArrowUp">▲</button><br><button data-k="ArrowLeft">◀</button> <button data-k="ArrowDown">▼</button> <button data-k="ArrowRight">▶</button></div><button data-k="KeyE">技能</button><button data-k="Space">放彈</button></div>
+<div id="roster"></div><div class="row" id="pad"><div><button data-k="ArrowUp">▲</button><br><button data-k="ArrowLeft">◀</button> <button data-k="ArrowDown">▼</button> <button data-k="ArrowRight">▶</button></div><button data-k="KeyE">技能</button><button data-k="Space">放彈</button></div>
 </article>
 <aside>
 <div class="hero"><small id="player">PLAYER 01</small><div class="row"><button id="prev" aria-label="上一位">◀</button><canvas id="portrait" width="48" height="48"></canvas><button id="next" aria-label="下一位">▶</button></div><strong id="heroName"></strong><p id="skill"></p></div>
-<div><label>對戰模式<select id="mode"><option>生存亂鬥</option><option>擊殺競賽</option><option>晶石奪寶</option><option>雙塔攻防</option></select></label><p id="desc"></p></div>
+<div><label>對戰模式<select id="mode"><option>生存亂鬥</option><option>擊殺競賽</option><option>晶石奪寶</option><option>雙塔攻防</option><option>三命死鬥</option><option>組隊搶救</option></select></label><p id="desc"></p></div>
 <label>選擇場地<select id="arena"><option>春日操場</option><option>黃昏天台</option><option>星夜泳池</option></select></label>
 <button id="net">雙人連線</button><button id="start">▶ 開始對戰</button>
 </aside></div>
 <footer><span><kbd>WASD</kbd> / <kbd>方向鍵</kbd> 移動　<kbd>Space</kbd> 放彈　<kbd>E</kbd> 技能　<kbd>P</kbd> 暫停</span><span id="record"></span></footer>
 </main>
-<dialog id="info"><h2>對戰手冊</h2><p>跟著頭上的黃色箭頭移動。放下炸彈後，趕快躲到轉角！兩秒後火焰會沿十字擴散，也會引爆其他炸彈。自己也會受傷。</p><p>炸開木箱，撿取紅色火力、藍色彈量和黃色加速道具。角色技能冷卻 9 秒，護盾可擋一次爆炸。</p><p>奪寶時撿紫晶得分。攻防時藍隊守左、紅隊守右，炸中敵塔三次獲勝。除生存外，出局兩秒後復活。平手算和局。</p><p>連線時由房主選擇場地和模式，訪客操作 2P。連線局無法暫停。</p><button onclick="this.parentNode.close()">知道了</button></dialog>
+<dialog id="info"><h2>對戰手冊</h2><p>跟著頭上的黃色箭頭移動。放下炸彈後，趕快躲到轉角！兩秒後火焰會沿十字擴散，也會引爆其他炸彈。自己也會受傷。</p><p>炸開木箱，撿取紅色火力、藍色彈量和黃色加速道具。角色技能冷卻 9 秒，護盾可擋一次爆炸。</p><p>奪寶時撿紫晶得分。攻防時藍隊守左、紅隊守右，炸中敵塔三次獲勝。擊殺、攻防與奪寶會在出局兩秒後復活。</p><p>死鬥每人三條命，時間到比剩餘命數。搶救時沿著腳下的隊色找隊友，六秒內走到受困隊友的光圈即可救援。全隊受困或出局就輸，時間到比能行動的人數。平手算和局。</p><p>連線時由房主選擇場地和模式，訪客操作 2P。連線局無法暫停。</p><button onclick="this.parentNode.close()">知道了</button></dialog>
 <dialog id="room"><h2>雙人連線</h2>兩人各用一台裝置，另有兩名電腦對手。使用 PeerJS 公共配對服務，請只與信任的朋友分享房號。<p id="msg"></p><button id="host">建立房間</button><input id="code" placeholder="輸入朋友的房號" maxlength="8"><div class="row"><button id="join">加入房間</button><button id="closeRoom">取消</button></div></dialog>
-<script src="peer.js"></script><script src="game.js"></script><script src="network.js"></script><script src="art.js"></script></html>
+<script src="peer.js"></script><script src="game.js?v=2"></script><script src="network.js?v=2"></script><script src="art.js?v=2"></script></html>
 
 

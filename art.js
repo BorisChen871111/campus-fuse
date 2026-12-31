@@ -55,6 +55,11 @@ function tile(i,x,y,g,t){
  circle(x+20,h,13,ink);circle(x+20,h,11,[...colors][k]);star(x+20,h,white)
  }
 }
+const cards=Array.from({length:4},()=>{
+ const card=document.createElement('div')
+ $('roster').append(card)
+ return card
+})
 function draw(t){
  let me=s.p[+guest]
  c=$('portrait').getContext('2d');c.clearRect(0,0,48,48);hero(24,24,me.id,t)
@@ -66,17 +71,39 @@ function draw(t){
  circle(x,y,19,'#ff6143');circle(x,y,15,'#ffba29');circle(x,y,10,white)
  }
  for(let p of s.p){
+ let card=cards[p.j]
+ let teamMode=s.m===3||s.m===5
+ card.style.borderColor=colors[teamMode?1-team(p):p.id]
+ let status=p.dead>100?'出局':p.trap?'求救 '+Math.ceil(p.trap)+' 秒':p.dead?'復活 '+Math.ceil(p.dead)+' 秒':s.m===4?'♥'.repeat(p.lives):s.m===1||s.m===2?p.points+' 分':teamMode?(team(p)?'紅隊':'藍隊'):'火 '+p.r+' · 彈 '+p.n
+ let html=(p===me?'你':p.j===1&&conn?'2P':'CPU')+' '+names[p.id]
+ if(card.dataset.state!==html+status){
+  card.dataset.state=html+status
+  card.textContent=html
+  const detail=document.createElement('span')
+  detail.textContent=status
+  card.append(detail)
+ }
  if(p.dead)continue
  let x=p.i%17*40+20,y=Math.floor(p.i/17)*40+19
+ if(p.step&&p.wait>0&&Math.abs(p.i-p.from)<=17){
+  let f=Math.max(0,1-(p.step-p.wait)/Math.min(.105,p.step))
+  x+=Math.round((p.from%17-p.i%17)*40*f)
+  y+=Math.round((Math.floor(p.from/17)-Math.floor(p.i/17))*40*f)
+ }
+ if(p.trap){
+  circle(x,y,21,'#faffff');circle(x,y,19,'#5bdfff')
+  rect(x-19,y+20,Math.ceil(38*p.trap/6),4,'#fff375')
+  star(x,y-27,'#ff4558')
+ }
  rect(x-15,y+13,30,7,'#30224d55')
  if(p.ice||p.buff||p.inv)circle(x,y,20,p.ice?'#abedff':'#fff393aa')
  hero(x,y,p.id,t)
  if(p===me){for(let i=0;i<5;i++)rect(x-9+i*2,y-33+i*2,18-i*4,2,'#ffea44')}
- if(s.m===3)rect(x-13,y+17,26,4,colors[1-p.j%2])
+ if(teamMode)rect(x-13,y+17,26,4,colors[1-team(p)])
  }
  $('timer').textContent=[Math.floor(Math.ceil(s.t)/60),Math.ceil(s.t)%60].map(n=>String(n).padStart(2,0)).join(':')
- $('mapname').textContent='◆ '+arena.options[s.a].text+(running?'  '+(me.dead?(s.m?'復活 '+Math.ceil(me.dead):'觀戰中'):me.cd?'技能 '+Math.ceil(me.cd)+'s':'技能就緒'):'')
- $('stats').textContent=running?(s.m===3?'藍 '+s.hp[0]+' ｜ 紅 '+s.hp[1]:s.m?'得分 '+s.p.map(p=>p.points).join(' / '):'存活 '+s.p.filter(p=>!p.dead).length+' 人'):conn?'2P ＋ 2 電腦':'1P ＋ 3 電腦'
+ $('mapname').textContent='◆ '+arena.options[s.a].text+(running?'  '+(me.trap?'求救 '+Math.ceil(me.trap):me.dead?(me.dead<100?'復活 '+Math.ceil(me.dead):'觀戰中'):me.cd?'技能 '+Math.ceil(me.cd)+'s':'技能就緒'):'')
+ $('stats').textContent=running?(s.m===4?'三命死鬥':s.m===3||s.m===5?'藍 '+s.hp[0]+' ｜ 紅 '+s.hp[1]:s.m?'得分 '+s.p.map(p=>p.points).join(' / '):'存活 '+s.p.filter(p=>!p.dead).length+' 人'):conn?'2P ＋ 2 電腦':'1P ＋ 3 電腦'
 }
 c=$('logo').getContext('2d');bomb(18,23,16)
 let last=0,sync=0

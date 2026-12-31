@@ -21,14 +21,14 @@ function reset(){
  let m=mode.selectedIndex,a=arena.selectedIndex
  let ids=[chosen,conn?friend:(chosen+1)%4]
  ids.push(...[0,1,2,3].filter(x=>!ids.includes(x)))
- s={m,a,t:120,b:[],fire:[],items:{},grid:[],hp:[3,3],p:[18,202,188,32].map((i,j)=>({i,j,id:ids[j],n:2,r:2,v:0,cd:0,buff:0,ice:0,dead:0,inv:0,wait:0,points:0,home:i}))}
+ s={m,a,t:120,b:[],fire:[],items:{},grid:[],hp:m===5?[2,2]:[3,3],p:(m===5?[18,188,32,202]:[18,202,188,32]).map((i,j)=>({i,j,id:ids[j],n:2,r:2,v:0,cd:0,buff:0,ice:0,dead:0,inv:0,wait:0,points:0,lives:3,trap:0,home:i}))}
  for(let i=0;i<221;i++){
  let x=i%17,y=i/17|0,u=Math.min(x,16-x),v=Math.min(y,12-y)
  s.grid[i]=!u||!v?9:!(x%2||y%2)?2:u+v<=4||x===8||y===6?0:((x*37+y*19+x*y*7+a*11)%13<6?1:0)
  }
  if(m===3){s.grid[103]=s.grid[117]=3}
  if(m===2)for(let i of [59,110,161])s.items[i]=3
- $('desc').textContent=['躲開爆炸，活到最後！','可復活，先擊倒 5 人獲勝。','搶先收集 5 顆紫晶。','兩人一隊，炸毀對方的塔。'][m]
+ $('desc').textContent=['躲開爆炸，活到最後！','可復活，先擊倒 5 人獲勝。','搶先收集 5 顆紫晶。','兩人一隊，炸毀對方的塔。','每人三條命，最後倖存者勝。','藍隊合作！六秒內碰觸受困隊友即可救援。'][m]
  $('heroName').textContent=names[chosen];$('skill').textContent=skills[chosen]
 }
 function preview(){if(!running&&!guest){$("shade").textContent="";friend=(chosen+1)%4;reset();if(conn?.open)send({preview:s})}}
@@ -55,7 +55,8 @@ function power(p){
  p.cd=9;p.buff=[9,0,4,5][p.id];beep(1100,.23)
  if(p.id===1)for(let q of s.p)if(enemy(p,q)&&!q.dead)q.ice=1.5
 }
-function enemy(p,q){return s.m===3?p.j%2!==q.j%2:p!==q}
+function team(p){return s.m===5?Math.floor(p.j/2):p.j%2}
+function enemy(p,q){return s.m===5?team(p)!==team(q):s.m===3?p.j%2!==q.j%2:p!==q}
 function explode(b){
  s.b.splice(s.b.indexOf(b),1);beep(145,.25)
  for(let i of rays(b.i,b.r)){
@@ -66,11 +67,28 @@ function explode(b){
  for(let z of s.b)if(z.i===i)z.t=0
  }
 }
+function escapeRoute(p,bad){
+ const blast=new Set(rays(p.i,p.r+(p.id===3&&p.buff?3:0)))
+ const visited=new Set([p.i]), queue=[[p.i,0,0]]
+ for(const [i,first,n] of queue){
+  if(!blast.has(i))return first
+  if(n>=5)continue
+  for(const d of dirs){
+   const next=i+d
+   if(!visited.has(next)&&!bad.has(next)&&can(next)){
+    visited.add(next)
+    queue.push([next,first||d,n+1])
+   }
+  }
+ }
+ return 0
+}
 function bot(p){
  let bad=new Set(s.fire.map(f=>f.i))
  for(let b of s.b)for(let i of rays(b.i,b.r))bad.add(i)
  let routes=dirs.slice().sort(()=>Math.random()-.5),seen=new Set([p.i]),queue=[[p.i,0,0]]
- let targets=s.p.filter(q=>enemy(p,q)&&!q.dead).map(q=>q.i)
+ let rescue=s.m===5?s.p.find(q=>!enemy(p,q)&&q.trap):null
+ let targets=s.p.filter(q=>enemy(p,q)&&!q.dead&&!q.trap).map(q=>q.i)
  if(s.m===3)targets.unshift(p.j%2?103:117)
  let best=-Infinity,move=0
  for(let [i,d,n] of queue){
@@ -79,11 +97,16 @@ function bot(p){
  let val=(i in s.items?s.items[i]===3?50:10:0)-n+Math.random()
  if(dirs.some(k=>s.grid[i+k]===1))val+=3
  if(targets.some(z=>rays(i,p.r).includes(z)))val+=7
+ if(rescue&&rescue.i===i)val+=150
  if(val>best){best=val;move=d}
  }
  for(let k of routes)if(can(i+k)&&!seen.has(i+k)&&(bad.has(p.i)||!bad.has(i+k))){seen.add(i+k);queue.push([i+k,d||k,n+1])}
  }
- if(!bad.has(p.i)&&best>=2.9&&!move){drop(p);if(Math.random()<.3)power(p)}
+ if(!bad.has(p.i)&&best>=2.9&&!move){
+  if(Math.random()<.18)power(p)
+  const route=escapeRoute(p,bad)
+  if(route){drop(p);return route}
+ }
  return move||routes.find(k=>can(p.i+k)&&!bad.has(p.i+k))||0
 }
 function tick(dt){
@@ -93,6 +116,11 @@ function tick(dt){
  let b;while(b=s.b.find(z=>z.t<=0))explode(b)
  for(let p of s.p){
  for(let k of ['wait','cd','buff','ice','inv'])p[k]=Math.max(0,p[k]-dt)
+ if(p.trap){
+  p.trap=Math.max(0,p.trap-dt)
+  if(!p.trap)p.dead=999
+  continue
+ }
  if(p.dead){p.dead=Math.max(0,p.dead-dt);if(!p.dead){p.i=p.home;p.inv=2}continue}
  let k=!p.j?keys:p.j===1&&conn?remote:null
  if(!p.ice){
@@ -100,13 +128,16 @@ function tick(dt){
  if(k?.KeyE)power(p)
  if(!p.wait){
  let d=k?(k.ArrowLeft||k.KeyA?-1:k.ArrowRight||k.KeyD?1:k.ArrowUp||k.KeyW?-17:k.ArrowDown||k.KeyS?17:0):bot(p)
- if(d&&can(p.i+d)){p.i+=d;p.wait=(k ? .157:.222)-p.v*.019-(p.id===2&&p.buff ? .061:0)}
- else if(!k)p.wait=.12
+ if(d&&can(p.i+d)){p.from=p.i;p.i+=d;p.step=p.wait=(k ? .157:.222)-p.v*.019-(p.id===2&&p.buff ? .061:0)}
+ else if(!k){p.step=0;p.wait=.12}
  }}
  let f=s.fire.find(z=>z.i===p.i)
  if(f&&!p.inv){
  if(p.id===0&&p.buff){p.buff=0;p.inv=1;continue}
- p.dead=s.m?2:999;p.buff=0
+ p.buff=0;p.wait=0
+ if(s.m===5)p.trap=6
+ else if(s.m===4)p.dead=--p.lives?2:999
+ else p.dead=s.m?2:999
  if(enemy(p,s.p[f.j])&&s.m===1)s.p[f.j].points++
  continue
  }
@@ -119,9 +150,16 @@ function tick(dt){
  if(s.m===2&&Object.values(s.items).filter(x=>x===3).length<3){
  let i=rnd(221);if(can(i)&&!(i in s.items))s.items[i]=3
  }
+ if(s.m===5){
+  for(let p of s.p)if(p.trap&&s.p.some(q=>!q.dead&&!q.trap&&q.i===p.i&&team(q)===team(p))){
+   p.trap=0;p.inv=2;p.ice=0;beep(1250,.25)
+  }
+  s.hp=[0,1].map(j=>s.p.filter(p=>!p.dead&&!p.trap&&team(p)===j).length)
+ }
  let alive=s.p.filter(p=>!p.dead)
- if(!s.t||(!s.m&&alive.length<=1)||s.p.some(p=>p.points>=5)||Math.min(...s.hp)<=0){
- let vals=s.m===3?s.hp:s.p.map(p=>s.m?p.points:+!p.dead)
+ let lastLife=s.m===4&&s.p.filter(p=>p.lives).length<=1
+ if(lastLife||!s.t||(!s.m&&alive.length<=1)||s.p.some(p=>p.points>=5)||Math.min(...s.hp)<=0){
+ let vals=s.m===4?s.p.map(p=>p.lives):s.m===3||s.m===5?s.hp:s.p.map(p=>s.m?p.points:+!p.dead)
  let top=Math.max(...vals)
  s.winner=vals.filter(x=>x===top).length>1?-1:vals.indexOf(top)
  finish()
@@ -138,8 +176,8 @@ function begin(){
 }
 function finish(){
  running=false;keys={};controls()
- let w=s.winner,win=w===Number(guest)
- $('shade').textContent=w==null?'本局已結束':w<0?'平手！':win?'★ 你獲勝了！':s.m===3?'對方隊伍獲勝':names[s.p[w].id]+' 獲勝！'
+ let w=s.winner,win=w===(s.m===5?0:Number(guest))
+ $('shade').textContent=w==null?'本局已結束':w<0?'平手！':win?'★ 你獲勝了！':s.m===3||s.m===5?'對方隊伍獲勝':names[s.p[w].id]+' 獲勝！'
  if(w!=null){record[1]++;if(win)record[0]++;score();try{localStorage.fuseRecord=JSON.stringify(record)}catch{}}
  if(!guest)send({end:s})
 }
