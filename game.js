@@ -1,6 +1,6 @@
 'use strict'
 const $=id=>document.getElementById(id), field=$('field'), mode=$('mode'),arena=$('arena'), start=$('start')
-const names=['汪大東','丁小雨','王亞瑟','藍巾客'],skills=['護盾 · 抵擋一次傷害','冰封 · 敵方定身 1.5 秒','疾走 · 加速 4 秒','超載 · 火力強化 5 秒']
+const names=['汪大東','丁小雨','王亞瑟','海賊'],skills=['護盾 · 抵擋一次傷害','冰封 · 敵方定身 1.5 秒','疾走 · 加速 4 秒','超載 · 火力強化 5 秒']
 const colors=['#ff5865','#3dc7ff','#ffbe33','#b582ff'],dark=['#af284f','#2666be','#c66025','#7038be']
 let chosen=0,s,keys={},remote={},running=false,paused=false,muted=false,ac,peer,conn,guest=false,friend=1,serial=0,record=[0,0]
 try{record=JSON.parse(localStorage.fuseRecord||'[0,0]')}catch{}
@@ -223,5 +223,6 @@ for(let el of document.querySelectorAll('[data-k]')){
  el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);press(el.dataset.k,true)}
  el.onlostpointercapture=()=>press(el.dataset.k,false)
 }
+
 
 

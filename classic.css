@@ -66,3 +66,41 @@ body{min-height:100vh;margin:0;display:flow-root}
 #med{float:right;padding:6px 10px;font-size:14px;touch-action:none}
 @media(max-width:850px){#med{font-size:11px;padding:5px 2px}#belt{font-size:10px;padding:6px 0}.play #roster:has([hidden]){grid-template-columns:repeat(3,1fr)}}
 @media(max-width:850px){body.play aside>#roster{display:grid;margin:0}}
+#clockPanel,#bossMeters{display:none}
+body.play #belt{display:flex;justify-content:space-evenly;padding:5px;align-items:center;background:linear-gradient(#fff8a8,#ffbf42);color:#52200b}
+#belt span{display:flex;align-items:center;gap:3px}
+.orbIcon,.bossIcon{display:inline-block;background:url(effects.png) 0 100%/200% 200%;width:25px;height:25px}
+#roster div{background:linear-gradient(#fff6b7 5%,#f9c057 53%,#b84005 54%,#fb8727);position:relative;padding-left:58px}
+#roster canvas{position:absolute;left:0;top:0;height:100%;background:#ffe39c;border-right:2px solid #7b3608}
+#roster span{color:white;text-shadow:1px 1px #652004;padding-top:3px}
+.play #bossMeters:not(:empty){display:grid;gap:4px}
+#bossMeters div{background:#351605cf;border:2px ridge #db852e;font-size:13px;padding:4px}
+.bossIcon{width:38px;height:38px;float:left;background-position:0 0;margin-right:6px}
+.bossIcon.b1{background-position:100% 0}
+meter{display:block;width:65%;height:17px}
+#seats button{background:radial-gradient(ellipse at bottom,#b5521d,#39100b 58%,#120801)}
+#seats button.active{background:radial-gradient(ellipse at bottom,#ffed81,#e7610e 56%,#550f08)}
+@media(min-width:851px){
+.play .grid{grid-template-columns:minmax(0,1fr) 190px;gap:0;border:4px ridge #fa932e}
+.play article,.play aside{border:0;border-radius:0}
+.play aside{padding:6px;background:linear-gradient(#100806,#441206 23%,#e3690f 65%,#ffad2a)}
+.play aside>.hero,.play aside:after,.play #timer{display:none}
+.play aside>#clockPanel{display:block;text-align:center}
+#clockPanel img{width:105px}
+#sideClock{font:bold 42px/1 Impact,monospace;color:#ffeb9a;text-shadow:2px 3px #110400;-webkit-text-stroke:1px #522009}
+#sideMode{font-style:italic;color:white}
+.play #roster{gap:4px;margin-top:0}
+.play #roster div{border:2px ridge #d7802b;border-left:5px solid;font-size:14px}
+.play .bar{padding:2px 10px;border:none;background:#240b05}
+.play article{background:linear-gradient(#170906,#ec710c 12%,#ffbc35)}
+.play #med{height:39px}
+}
+@media(max-width:850px){
+.play #roster div{padding:4px 1px 4px 29px;font-size:10px}
+.play #roster canvas{height:27px;top:5px}
+#belt .orbIcon{height:17px;width:17px}
+}
+#bossMeters div{display:grid;grid-template-columns:40px 1fr;align-items:center;gap:0 5px}
+#bossMeters meter{width:100%;height:13px}
+#bossMeters .bossIcon{grid-row:1/3}
+@media(max-width:850px){body.play #bossMeters:not(:empty){grid-template-columns:1fr 1fr}}

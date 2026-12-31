@@ -54,24 +54,11 @@ function raidDraw(t){
   const x=b.i%17*40+20+(f?(b.from%17-b.i%17)*40*f:0)
   const y=(b.i/17|0)*40+17+(f?((b.from/17|0)-(b.i/17|0))*40*f:0)
   c.save();c.translate(x,y)
-  c.scale(1.15,1.15)
-  const color=b.ice?'#7ceaff':b.hit?'#fff':j?'#a34525':'#34426d'
-  circle(0,9,16,ink);circle(0,8,13,color)
-  for(const d of [-1,1]){
-   rect(10*d-5,16,11,7,ink);rect(18*d-4,0,9,14,'#e99830')
-   c.save();c.translate(19*d,6);c.rotate(d*(b.wind?1.25:.4+.21*Math.sin(t)))
-   rect(-2,-22,5,26,'#56301a');rect(-10,-26,21,12,ink);rect(-8,-24,17,7,'#9caec3');rect(-5,-24,4,7,white);c.restore()
-  }
-  circle(0,-7,17,ink);circle(0,-8,15,color);rect(-17,-10,35,6,'#ffba37')
-  rect(-12,-4,25,9,ink);rect(-9,-2,6,4,'#ff5421');rect(4,-2,6,4,'#ff5421');star(0,-16,'#fffbc9')
-  rect(-22,-31,44,6,ink);rect(-20,-30,5*b.hp,4,'#9af54e')
+  shadow(0,17,36)
+  if(b.ice)c.filter='hue-rotate(160deg) brightness(1.4)'
+  else if(b.hit>.4)c.filter='brightness(1.8)'
+  paintSprite(fx,j,0,-12+Math.sin(t+j)*1.4,b.wind?80:70)
   c.restore()
- }
-}
-function iceSpike(x,y){
- for(let i=-2;i<=2;i++){
-  let h=14+Math.round(16*Math.cos(i*.8))
-  c.beginPath();c.moveTo(x+i*7-6,y+13);c.lineTo(x+i*8,y-h);c.lineTo(x+i*7+6,y+13)
-  c.fillStyle=i%2?'#55b8ff':'#b0faff';c.fill();c.strokeStyle='#f2ffff';c.stroke()
+  rect(x-23,y-54,46,6,ink);rect(x-21,y-53,42*b.hp/8,4,'#9af54e')
  }
 }

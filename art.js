@@ -11,37 +11,8 @@ function bomb(x,y,r){
 const sprites=['face0','face1','face2','face3','garden'].map(file=>{
  const img=new Image();img.src=file+'.png';return img
 })
-const cuts=[
- 'M4 24L16 27L23 5L27 22L43 1L42 15L65 13L54 19L84 21L74 31L87 29L79 42L88 37L81 53L89 51L75 75L85 80L79 96L69 99L81 123L57 123L52 117L40 121L33 128L24 124L16 108L28 103L32 89L20 82L12 72L6 53L2 47L9 43Z',
- 'M4 33L12 16L22 10L38 6L48 0L68 4L83 19L90 48L85 60L91 71L79 68L72 76L81 98L97 119L75 119L61 110L49 127L37 122L45 106L36 95L20 92L16 81L22 70L9 62Z',
- 'M0 10L21 14L17 5L38 12L31 0L68 1L72 10L79 6L90 28L87 56L77 70L94 72L103 87L89 91L74 86L72 101L76 126L44 126L41 111L31 99L35 76L17 67L12 46L20 35Z',
- 'M15 47L29 27L53 9L80 3L103 7L124 21L135 50L126 83L143 69L139 91L156 90L135 114L111 102L104 120L92 132L108 150L109 187L96 192L85 181L81 164L61 156L47 176L32 175L31 151L44 130L23 125L25 110L39 101L21 83L19 63L12 66Z'
-].map(path=>new Path2D(path))
-function hero(x,y,id,t,size=46){
- const img=sprites[id]
- if(!img?.naturalWidth)return pixelHero(x,y,id,t)
- c.save()
- c.translate(x,y+Math.sin(t+id)*1.3)
- const scale=size/[128,127,126,194][id]
- c.scale(scale,scale);c.translate(-img.width/2,-size/scale/2)
- c.clip(cuts[id]);c.imageSmoothingQuality='high';c.drawImage(img,0,0);c.restore()
-}
-function pixelHero(x,y,id,t){
- c.save();c.translate(x,y)
- let a=colors[id],b=dark[id],skin='#ffdcbb'
- rect(-12,12,24,5,ink);rect(-3,14,6,3,'#64608a');rect(-11,3,22,11,ink);rect(-8,6,16,6,b);rect(-7,6,14,4,a);rect(-2,6,4,6,white)
- c.translate(0,Math.round(Math.sin(t+id)))
- if(id===1||id===3)for(let k of [-15,15]){circle(k,-6,6,ink);circle(k,-7,4,b);rect(k-3,-4,6,10,a)}
- rect(-15,-13,30,17,ink);rect(-12,-17,24,23,ink);rect(-9,4,18,4,ink)
- rect(-11,-8,22,12,skin);rect(-8,3,16,3,skin)
- for(let k of [-7,4]){rect(k,-3,4,6,ink);rect(k,-3,2,2,white);rect(k-2+(k>0?3:0),2,4,2,'#ff9585')}
- rect(-13,-12,26,6,b);rect(-10,-15,20,6,a);rect(-13,-12,23,5,a)
- for(let k of [-12,-5,3,10])rect(k,-8,4,k===-5?6:4,b)
- rect(-9,-13,8,2,'#ffffff99')
- if(id===0){rect(-8,-19,6,5,ink);rect(-6,-17,5,5,a);rect(2,-19,9,6,ink);rect(3,-17,6,5,a);rect(9,-10,6,3,white)}
- if(id===2){rect(-15,-10,30,5,ink);rect(-9,-9,7,3,'#6cfafa');rect(2,-9,7,3,'#6cfafa')}
- if(id===3)star(10,-10,'#ffe67f')
- c.restore()
+function hero(x,y,id,t,size=58){
+ paintSprite(cast,id,x,y+Math.sin(t+id)*1.3,size)
 }
 function tile(i,x,y,g,t){
  let a=s.a,u=x/40,v=y/40,z=(i*113)%23
@@ -102,7 +73,7 @@ function tile(i,x,y,g,t){
  if(g===3){let j=i===103?0:1;rect(x+2,y,36,36,ink);rect(x+6,y+4,28,28,colors[1-j]);star(x+20,y+18,white);rect(x+5,y+33,10*s.hp[j],4,'#ffdb57')}
  if(i in s.items){
  let k=s.items[i],h=y+19+Math.round(2*Math.sin(t+i))
- circle(x+20,h,13,ink);circle(x+20,h,11,[...colors][k]);star(x+20,h,white)
+ pickup(k,x+20,h)
  }
 }
 const cards=Array.from({length:4},()=>{
@@ -114,16 +85,20 @@ function draw(t){
  let me=s.p[+guest]
  c=$('portrait').getContext('2d');c.clearRect(0,0,160,160);hero(80,80,me.id,t,150)
  c=field.getContext('2d')
- s.grid.forEach((g,i)=>tile(i,i%17*40,Math.floor(i/17)*40,g,t))
+ c.setTransform(2,0,0,2,0,0);battlefield(t)
  if(!running){
   $('mini').getContext('2d').drawImage(field,0,0,340,260)
   lobby(me)
  }
- for(let b of s.b)bomb(b.i%17*40+20,Math.floor(b.i/17)*40+23,12+Math.round(Math.sin(t*5)))
+ for(let b of s.b)orb(b.i%17*40+20,Math.floor(b.i/17)*40+23,12+Math.round(Math.sin(t*5)))
  for(let f of s.fire){
  let x=f.i%17*40+20,y=Math.floor(f.i/17)*40+20
- if(s.boss){iceSpike(x,y);continue}
- circle(x,y,19,'#ff6143');circle(x,y,15,'#ffba29');circle(x,y,10,white)
+ c.save()
+ if(!s.boss)c.filter='hue-rotate(180deg) saturate(2)'
+ c.globalAlpha=Math.min(1,f.t*10)
+ c.shadowColor='#eafcff';c.shadowBlur=10
+ paintSprite(fx,3,x,y-6,40+17*Math.sin(Math.min(1,f.t/.36)*Math.PI))
+ c.restore()
  }
  cards[3].hidden=!!s.boss
  $('med').hidden=!running||!s.boss
@@ -138,10 +113,14 @@ function draw(t){
  card.style.borderColor=colors[teamMode?1-team(p):p.id]
  let status=p.dead>100?'出局':p.trap?'求救 '+Math.ceil(p.trap)+' 秒':p.dead?'復活 '+Math.ceil(p.dead)+' 秒':s.m===4||s.boss?'♥'.repeat(p.lives):s.m===1||s.m===2?p.points+' 分':teamMode?(team(p)?'紅隊':'藍隊'):'火 '+p.r+' · 彈 '+p.n
  let html=(p===me?'你':p.j===1&&conn?'2P':'CPU')+' '+names[p.id]
- if(card.dataset.state!==html+status){
+ if(card.dataset.state!==html+status&&cast.naturalWidth){
   card.dataset.state=html+status
-  card.style.backgroundImage='url(face'+p.id+'.png),linear-gradient(#fff1a0,#f69d31)'
   card.textContent=html
+  const avatar=document.createElement('canvas')
+  avatar.width=avatar.height=104
+  const ctx=c;c=avatar.getContext('2d')
+  paintSprite(cast,p.id,52,81,173);c=ctx
+  card.prepend(avatar)
   const detail=document.createElement('span')
   detail.textContent=status
   card.append(detail)
@@ -158,16 +137,25 @@ function draw(t){
   rect(x-19,y+20,Math.ceil(38*p.trap/6),4,'#fff375')
   star(x,y-27,'#ff4558')
  }
- rect(x-15,y+13,30,7,'#30224d55')
- if(p.ice||p.buff||p.inv)circle(x,y,20,p.ice?'#abedff':'#fff393aa')
- hero(x,y-4,p.id,t)
- if(p===me){for(let i=0;i<5;i++)rect(x-9+i*2,y-33+i*2,18-i*4,2,'#ffea44')}
+ shadow(x,y+17,24)
+ if(p.ice||p.buff||p.inv){
+  c.save();c.strokeStyle=p.ice?'#61eaff':'#ffec5b';c.lineWidth=2;c.shadowBlur=9;c.shadowColor=c.strokeStyle
+  c.beginPath();c.ellipse(x,y+12,20,8,0,0,Math.PI*2);c.stroke();c.restore()
+ }
+ c.save()
+ c.translate(x,y-9)
+ if(p.from&&p.i-p.from===1)c.scale(-1,1)
+ hero(0,0,p.id,t)
+ c.restore()
+ c.save();c.textAlign='center';c.font='900 12px Microsoft JhengHei';c.lineWidth=2.6;c.strokeStyle='#34150e'
+ c.fillStyle=p===me?'#ffec59':'#fff5d9'
+ const tag=(p===me?'▼ ':'')+names[p.id]
+ c.strokeText(tag,x,y-39);c.fillText(tag,x,y-39);c.restore()
  if(teamMode)rect(x-13,y+17,26,4,colors[1-team(p)])
  }
- const belt='火力　'+me.r+'　｜　彈量　'+me.n+'　｜　速度　'+(1+me.v)+'　｜　'+skills[me.id].split(' ')[0]+'　'+(me.cd?Math.ceil(me.cd)+'s':'就緒')
- if($('belt').textContent!==belt)$('belt').textContent=belt
  $('timer').textContent=[Math.floor(Math.ceil(s.t)/60),Math.ceil(s.t)%60].map(n=>String(n).padStart(2,0)).join(':')
  $('mapname').textContent='◆ '+arena.options[s.a].text+(running?'  '+(me.trap?'求救 '+Math.ceil(me.trap):me.dead?(me.dead<100?'復活 '+Math.ceil(me.dead):'觀戰中'):me.cd?'技能 '+Math.ceil(me.cd)+'s':'技能就緒'):'')
+ if(running)hud(me)
  $('stats').textContent=running?(s.boss?'魔王 '+s.boss.map(b=>b.hp).join(' / '):s.m===4?'三命死鬥':s.m===3||s.m===5?'藍 '+s.hp[0]+' ｜ 紅 '+s.hp[1]:s.m?'得分 '+s.p.map(p=>p.points).join(' / '):'存活 '+s.p.filter(p=>!p.dead).length+' 人'):conn?'2P ＋ 2 電腦':'1P ＋ 3 電腦'
 }
 c=$('logo').getContext('2d');bomb(18,23,16)
