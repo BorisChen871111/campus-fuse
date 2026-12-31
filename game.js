@@ -1,6 +1,6 @@
 'use strict'
 const $=id=>document.getElementById(id), field=$('field'), mode=$('mode'),arena=$('arena'), start=$('start')
-const names=['阿焰','小澪','雷吉','阿芋'],skills=['護盾 · 抵擋一次傷害','冰封 · 敵方定身 1.5 秒','疾走 · 加速 4 秒','超載 · 火力強化 5 秒']
+const names=['汪大東','丁小雨','王亞瑟','藍巾客'],skills=['護盾 · 抵擋一次傷害','冰封 · 敵方定身 1.5 秒','疾走 · 加速 4 秒','超載 · 火力強化 5 秒']
 const colors=['#ff5865','#3dc7ff','#ffbe33','#b582ff'],dark=['#af284f','#2666be','#c66025','#7038be']
 let chosen=0,s,keys={},remote={},running=false,paused=false,muted=false,ac,peer,conn,guest=false,friend=1,serial=0,record=[0,0]
 try{record=JSON.parse(localStorage.fuseRecord||'[0,0]')}catch{}
@@ -21,7 +21,7 @@ function reset(){
  let m=mode.selectedIndex,a=arena.selectedIndex
  let ids=[chosen,conn?friend:(chosen+1)%4]
  ids.push(...[0,1,2,3].filter(x=>!ids.includes(x)))
- s={m,a,t:120,b:[],fire:[],items:{},grid:[],hp:m===5?[2,2]:[3,3],p:(m===5?[18,188,32,202]:[18,202,188,32]).map((i,j)=>({i,j,id:ids[j],n:2,r:2,v:0,cd:0,buff:0,ice:0,dead:0,inv:0,wait:0,points:0,lives:3,trap:0,home:i}))}
+ s={m,a,t:180,b:[],fire:[],items:{},grid:[],hp:m===5?[2,2]:[3,3],p:(m===5?[18,188,32,202]:[18,202,188,32]).map((i,j)=>({i,j,id:ids[j],n:2,r:2,v:0,cd:0,buff:0,ice:0,dead:0,inv:0,wait:0,points:0,lives:3,trap:0,home:i}))}
  for(let i=0;i<221;i++){
  let x=i%17,y=i/17|0,u=Math.min(x,16-x),v=Math.min(y,12-y)
  s.grid[i]=!u||!v?9:!(x%2||y%2)?2:u+v<=4||x===8||y===6?0:((x*37+y*19+x*y*7+a*11)%13<6?1:0)

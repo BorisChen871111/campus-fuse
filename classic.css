@@ -1,0 +1,65 @@
+body{background:radial-gradient(ellipse at 50% 30%,#862b0d,transparent 76%),repeating-linear-gradient(130deg,#1b0e0b 0 9px,#210e0b 9px 11px);color:#ffe293}
+main{max-width:1080px;margin:2vh auto}
+header{margin-bottom:9px}
+h1{color:#fff9dc;text-shadow:2px 3px #842209}
+header small,small,footer{color:#ffca68}
+#logo{display:none}
+#crest{width:93px;border:2px ridge #d99234}
+article,aside,dialog{border:4px ridge #ffc552;border-radius:7px;background:linear-gradient(#210f0d,#65250c 33%,#b74b0b 62%,#ffb535);box-shadow:0 3px 14px #1006}
+.grid{gap:6px;grid-template-columns:minmax(0,1fr) 255px}
+button,select,input,kbd,#net,#start{background:linear-gradient(#fffada,#ffdc6b 45%,#e99828 52%,#ffcf63);border:2px ridge #ffcb60;color:#431a08;border-radius:4px;box-shadow:0 2px 2px #350f02;font-weight:900;text-shadow:0 1px #fff6b5}
+option{background:#fff4c5}
+label,#desc,#skill,#msg,dialog{color:#fff5cd;text-shadow:1px 1px 2px #4a1600}
+dialog{background:#79330f}
+aside{gap:10px;padding:12px}
+.hero{border:3px ridge #e69b21;border-radius:3px;background:radial-gradient(#994415,#190909 75%)}
+#portrait,canvas{image-rendering:auto}
+#portrait{width:108px}
+.hero button{padding:6px}
+.titlebar,#notice,#belt,.bar{background:linear-gradient(#47170a,#120c09);border:2px ridge #ec9e2b;padding:8px 12px;color:#ffe487}
+.titlebar{display:flex;justify-content:space-between}
+.titlebar strong{color:#fff9d3;letter-spacing:3px}
+#lobby{display:flex;flex-direction:column;gap:12px;height:100%}
+#seats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#seats button{padding:3px;background:radial-gradient(#7f3312,#150e0e 72%);color:#ffda75;text-shadow:1px 1px #230800;border:3px ridge #c48222;min-width:0}
+#seats button.active{border-color:#fff36a;box-shadow:0 0 12px orange;background:radial-gradient(#ffbb46,#782400 70%)}
+#seats b,#seats strong{display:block;padding:4px;font-size:14px}
+#seats b{color:#522100;background:linear-gradient(#fff4ba,#e59722);text-shadow:none}
+#seats .active b{background:linear-gradient(#f9512a,#951100);color:white}
+#seats canvas{width:100%}
+#mapPreview{display:flex;flex:1;justify-content:space-evenly;align-items:center;background:linear-gradient(110deg,#ffdf91,#ed9c32);border:3px ridge #ffcb5a;color:#662002;padding:10px;gap:8px}
+#mapPreview small{color:#8e390a;font-weight:900}
+#mapPreview h2{font-size:clamp(18px,3vw,32px);margin:8px 0}
+#mini{width:46%;max-width:310px;border:4px ridge #a25917}
+body:not(.play) :is(.bar,.stage,#belt,#roster),.play #lobby,.play aside>:not(#roster,#start){display:none}
+.play #roster{display:grid;grid-template-columns:1fr;gap:10px;width:100%}
+#roster div{background-size:44px auto,cover;background-repeat:no-repeat;background-position:left top;padding:6px 2px 6px 51px;color:#5c1c03;border-radius:2px;border-left-width:7px;font-size:16px}
+#roster span{color:#88230a}
+.play aside{justify-content:flex-start}
+.play #start{margin-top:auto;font-size:16px}
+.play article{padding:5px}
+#belt{text-align:center;font-size:14px}
+#field{border-radius:0}
+#pad button:last-child{color:#78220a}
+@media(max-width:850px){
+.grid{grid-template-columns:1fr}#crest{display:none}article,aside{padding:6px}#lobby{gap:6px}
+#seats{gap:3px}#seats button{padding:1px}#seats b,#seats strong{font-size:12px}
+#notice,.titlebar,#mapPreview,#belt{font-size:12px;padding:5px}
+#mapPreview p{margin:0}#mini{width:38%;max-width:155px}
+#portrait{width:60px}.hero{padding:4px}.hero strong{font-size:16px}#skill,#desc,label{font-size:12px}
+.play #roster{grid-template-columns:repeat(4,1fr);gap:2px;margin:0}
+#roster div{background-size:0,cover;font-size:11px;padding:5px 0;text-align:center;border-left-width:3px}
+.bar{font-size:11px;padding:4px}.bar b{font-size:17px}
+#start,#net{font-size:15px;letter-spacing:0;padding:9px 3px}
+}
+body{min-height:100vh;margin:0;display:flow-root}
+@media(min-width:851px){
+.play main{width:min(1080px,95vw,calc(115vh + 90px))}
+.play aside>.hero{display:block}
+.play .hero button{display:none}
+.play #portrait{margin:auto}
+.play aside:after{content:"";display:block;order:1;aspect-ratio:254/90;background:url(banner.png) center/cover;border:2px ridge #ffda78}
+.play #start{order:2}
+}
+@media(pointer:coarse) and (min-width:851px){.play main{width:min(1080px,95vw,calc(105vh + 25px))}}
+@media(max-width:850px){footer span:first-child{display:none}footer{justify-content:center;margin:12px 0}}
