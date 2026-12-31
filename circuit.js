@@ -61,16 +61,9 @@ function labBoard(t){
  }
 }
 const heads=[[521,205],[521,287],[521,372],[521,247]]
-function streetPlayer(p,t){
- const walk=p.wait>0&&p.step?Math.sin(p.wait/p.step*Math.PI):0
+function streetPlayer(p,f){
  c.save()
- c.translate(0,-walk*2)
- if(s.lab&&p.j>=4&&p.wait>0&&p.from&&p.i-p.from===-17){
-  c.beginPath();c.ellipse(0,-8,19,19,0,0,7);c.clip()
-  stamp(328,275,42,39,-20,-27,40,38)
-  c.restore();stamp(338,317,21,19,-11,10,22,18)
-  return
- }
+ c.translate(0,-Math.sin(f*Math.PI)*.85)
  const suit=s.lab&&p.j>=4
  if(suit){
   const wings=p.j%2===1

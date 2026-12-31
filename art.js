@@ -81,6 +81,55 @@ const cards=Array.from({length:8},()=>{
  $('roster').append(card)
  return card
 })
+// Keep the path through corners even when two network updates arrive together.
+const tracks=new Map()
+let sampleAge=0,frameTime=0
+function resetMotion(){tracks.clear();sampleAge=0}
+function receiveMotion(state){
+ sampleAge=0
+ for(const p of state.p){
+  const track=tracks.get(p.j)
+  if(!track||p.dead||p.trap||track.dead){
+   tracks.set(p.j,{cell:p.dead?p.i:p.wait&&p.step?p.from:p.i,path:[],dead:p.dead})
+  }
+  const tr=tracks.get(p.j)
+  const last=tr.path.at(-1)?.to??tr.cell
+  if(last===p.i)continue
+  if(!p.step||p.from!==last||tr.path.length>=3){
+   tr.cell=p.i;tr.path=[];continue
+  }
+  // One packet of headroom smooths changes in delivery time.
+  if(!tr.path.length)tr.delay=.032
+  tr.path.push({to:p.i,time:p.step,left:p.step})
+ }
+}
+function playback(p){
+ const tr=tracks.get(p.j)
+ if(!tr)return p
+ if(!tr.path.length)return {...p,wait:0}
+ let dt=frameTime
+ if(tr.delay>0){
+  const held=Math.min(dt,tr.delay)
+  dt-=held
+  tr.delay-=held
+ }
+ while(tr.path.length){
+  const step=tr.path[0]
+  step.left-=dt
+  if(step.left>0)return {...p,i:step.to,from:tr.cell,step:step.time,wait:step.left}
+  dt=-step.left
+  tr.cell=step.to
+  tr.path.shift()
+ }
+ return {...p,wait:0}
+}
+function motionPoint(p){
+ const remaining=p.step?Math.max(0,p.wait)/p.step:0
+ const f=p.from?Math.min(1,remaining):0
+ const x=p.i%17+(f?(p.from%17-p.i%17)*f:0)
+ const y=(p.i/17|0)+(f?((p.from/17|0)-(p.i/17|0))*f:0)
+ return {x:x*40+20,y:y*40+19,f}
+}
 function draw(t){
  let me=s.p[+guest]
  c=$('portrait').getContext('2d');c.clearRect(0,0,160,160);hero(80,80,me.id,t,150)
@@ -122,12 +171,8 @@ function draw(t){
   card.append(detail)
  }
  if(p.dead)continue
- let x=p.i%17*40+20,y=Math.floor(p.i/17)*40+19
- if(p.step&&p.wait>0&&Math.abs(p.i-p.from)<=17){
-  let f=Math.max(0,1-(p.step-p.wait)/Math.min(.105,p.step))
-  x+=Math.round((p.from%17-p.i%17)*40*f)
-  y+=Math.round((Math.floor(p.from/17)-Math.floor(p.i/17))*40*f)
- }
+ const moving=guest?playback(p):p
+ const {x,y,f}=motionPoint(moving)
  if(p.trap){
   circle(x,y,21,'#faffff');circle(x,y,19,'#5bdfff')
   rect(x-19,y+20,Math.ceil(38*p.trap/6),4,'#fff375')
@@ -139,14 +184,14 @@ function draw(t){
   c.beginPath();c.ellipse(x,y+12,20,8,0,0,Math.PI*2);c.stroke();c.restore()
  }
  c.save()
- c.translate(x,s.lab&&y<80?y+6:y-9)
- if(p.from&&p.i-p.from===1)c.scale(-1,1)
- streetPlayer(p,t)
+ c.translate(x,s.lab?Math.max(69,y-9):y-9)
+ if(moving.from&&moving.i-moving.from===1)c.scale(-1,1)
+ streetPlayer(p,f)
  c.restore()
  c.save();c.textAlign='center';c.font='900 12px Microsoft JhengHei';c.lineWidth=2.6;c.strokeStyle='#34150e'
  c.fillStyle=p===me?'#ffec59':'#fff5d9'
  const tag=(p===me?'▼ ':'')+(s.lab&&p.j>=4?'隊員 '+(p.j+1):names[p.id])
- const ty=s.lab&&y<90?y+38:y-39;c.strokeText(tag,x,ty);c.fillText(tag,x,ty);c.restore()
+ const ty=s.lab?Math.max(51,y-39):y-39;c.strokeText(tag,x,ty);c.fillText(tag,x,ty);c.restore()
  if(teamMode)rect(x-13,y+17,26,4,colors[1-team(p)])
  }
  $('timer').textContent=[Math.floor(Math.ceil(s.t)/60),Math.ceil(s.t)%60].map(n=>String(n).padStart(2,0)).join(':')
@@ -180,8 +225,10 @@ function lobby(me){
 }
 let last=0,sync=0
 function frame(now){
- let dt=Math.min(.08,(now-last)/1000);last=now
- if(running&&!guest&&!paused){tick(dt);if(running&&now>sync){send({state:s});sync=now+45}}
+ let dt=Math.min(.05,(now-last)/1000);last=now
+ frameTime=dt
+ if(guest&&running)sampleAge=Math.min(.1,sampleAge+dt)
+ if(running&&!guest&&!paused){tick(dt);if(running&&now>sync){send({state:s});sync=now+32}}
  draw(now*.005);requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)

@@ -26,13 +26,13 @@ function raidStep(dt){
    b.wind-=dt
    if(b.wind<=0){
     for(const i of b.zone)s.fire.push({i,j:-1,t:.33,enemy:true,core:i===b.i})
-    b.zone=[];b.delay=.45;b.attack=2.35;beep(100,.3)
+    b.from=b.i;b.zone=[];b.delay=.45;b.attack=2.35;beep(100,.3)
    }
    continue
   }
   b.attack-=dt;b.delay-=dt
   if(b.attack<=0){
-   b.zone=rays(b.i,4);b.wind=.92;continue
+   b.from=b.i;b.zone=rays(b.i,4);b.wind=.92;continue
   }
   if(b.delay>0)continue
   const dist=i=>Math.min(...s.p.filter(p=>!p.dead).map(p=>Math.abs(p.i%17-i%17)+Math.abs((p.i/17|0)-(i/17|0))))
@@ -50,7 +50,7 @@ function raidDraw(t){
    rect(x,y,40,40,'#e00b1b66');rect(x+2,y+2,36,3,'#ffd076')
    if(b.wind<.45)star(x+20,y+20,'#fff9c7')
   }
-  const f=b.from?Math.max(0,(b.delay-.21)/.17):0
+  const f=b.from?Math.min(1,Math.max(0,b.delay-(b.ice?0:sampleAge))/.38):0
   const x=b.i%17*40+20+(f?(b.from%17-b.i%17)*40*f:0)
   const y=(b.i/17|0)*40+17+(f?((b.from/17|0)-(b.i/17|0))*40*f:0)
   c.save();c.translate(x,y)

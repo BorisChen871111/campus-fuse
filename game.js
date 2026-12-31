@@ -50,9 +50,24 @@ function rays(i,r){
  return cells
 }
 function can(i){return s.grid[i]===0&&!s.b.some(b=>b.i===i)}
+// Seconds per grid cell. Keep the dash readable even with both speed upgrades.
+function stepTime(p,human){
+ return Math.max(.120,(human ? .180:.230)-p.v*.014-(p.id===2&&p.buff ? .035:0))
+}
+const moves={ArrowLeft:-1,KeyA:-1,ArrowRight:1,KeyD:1,ArrowUp:-17,KeyW:-17,ArrowDown:17,KeyS:17}
+function direction(k,p){
+ const held=Object.keys(moves).filter(code=>k[code]).sort((a,b)=>k[b+'Stamp']-k[a+'Stamp'])
+ // Prefer a newly pressed turn but keep travelling until the corner opens.
+ for(const code of held)if(can(p.i+moves[code]))return moves[code]
+ return 0
+}
+function occupied(p){
+ return p.step&&p.wait>p.step/2?p.from:p.i
+}
 function drop(p){
- if(!can(p.i)||s.b.filter(b=>b.j===p.j).length>=p.n)return
- s.b.push({i:p.i,j:p.j,r:p.r+(p.id===3&&p.buff>0?3:0),t:2});beep(430)
+ const i=occupied(p)
+ if(!can(i)||s.b.filter(b=>b.j===p.j).length>=p.n)return
+ s.b.push({i,j:p.j,r:p.r+(p.id===3&&p.buff>0?3:0),t:2});beep(430)
 }
 function power(p){
  if(p.cd>0)return
@@ -124,13 +139,14 @@ function tick(dt){
  let b;while(b=s.b.find(z=>z.t<=0))explode(b)
  if(s.boss)raidStep(dt)
  for(let p of s.p){
+ const carry=p.wait>0?Math.max(0,dt-p.wait):0
  for(let k of ['wait','cd','buff','ice','inv'])p[k]=Math.max(0,p[k]-dt)
  if(p.trap){
   p.trap=Math.max(0,p.trap-dt)
   if(!p.trap)p.dead=999
   continue
  }
- if(p.dead){p.dead=Math.max(0,p.dead-dt);if(!p.dead){p.i=p.home;p.inv=2}continue}
+ if(p.dead){p.dead=Math.max(0,p.dead-dt);if(!p.dead){p.i=p.from=p.home;p.step=p.wait=0;p.inv=2}continue}
  let k=!p.j?keys:p.j===1&&conn?remote:null
  if(!p.ice){
  if(k?.Space)drop(p)
@@ -138,22 +154,28 @@ function tick(dt){
  if(s.boss&&p.med&&p.lives<3&&(k?k.KeyQ&&!p.used:p.lives===1)){p.lives++;p.med--;beep(990)}
  p.used=!!k?.KeyQ
  if(!p.wait){
- let d=k?(k.ArrowLeft||k.KeyA?-1:k.ArrowRight||k.KeyD?1:k.ArrowUp||k.KeyW?-17:k.ArrowDown||k.KeyS?17:0):bot(p)
- if(d&&can(p.i+d)){p.from=p.i;p.i+=d;p.step=p.wait=(k ? .157:.222)-p.v*.019-(p.id===2&&p.buff ? .061:0)}
+ const d=k?direction(k,p):bot(p)
+ if(d&&can(p.i+d)){
+  p.from=p.i
+  p.i+=d
+  p.step=stepTime(p,!!k)
+  p.wait=p.step-carry
+ }
  else if(!k){p.step=0;p.wait=.12}
  }}
- let f=s.fire.find(z=>z.i===p.i&&(!s.lab||p.j===z.j||p.j%2!==z.j%2))
+ const cell=occupied(p)
+ let f=s.fire.find(z=>z.i===cell&&(!s.lab||p.j===z.j||p.j%2!==z.j%2))
  if(f&&!p.inv){
  if(p.id===0&&p.buff){p.buff=0;p.inv=1;continue}
- p.buff=0;p.wait=0
+ p.i=cell;p.from=cell;p.step=0;p.buff=0;p.wait=0
  if(s.m===5)p.trap=6
  else if(s.m===4||s.boss)p.dead=--p.lives?2:999
  else p.dead=s.m?2:999
  if(s.m===1&&enemy(p,s.p[f.j]))s.p[f.j].points++
  continue
  }
- if(!f&&p.i in s.items){
- let item=s.items[p.i];delete s.items[p.i];beep(880)
+ if(!f&&cell in s.items){
+ let item=s.items[cell];delete s.items[cell];beep(880)
  if(item===3)p.points++
  else{let prop=['r','n','v'][item];p[prop]=Math.min([6,5,2][item],p[prop]+1)}
  }
@@ -162,7 +184,7 @@ function tick(dt){
  let i=rnd(221);if(can(i)&&!(i in s.items))s.items[i]=3
  }
  if(s.m===5){
-  for(let p of s.p)if(p.trap&&s.p.some(q=>!q.dead&&!q.trap&&q.i===p.i&&team(q)===team(p))){
+  for(let p of s.p)if(p.trap&&s.p.some(q=>!q.dead&&!q.trap&&occupied(q)===p.i&&team(q)===team(p))){
    p.trap=0;p.inv=2;p.ice=0;beep(1250,.25)
   }
   s.hp=[0,1].map(j=>s.p.filter(p=>!p.dead&&!p.trap&&team(p)===j).length)
@@ -188,7 +210,7 @@ function controls(){
  start.disabled=guest;start.textContent=guest?'等待房主':running?'結束本局':'▶ 開始對戰'
 }
 function begin(){
- running=true;paused=false;keys={};remote={};$('shade').textContent='';controls();beep(770)
+ resetMotion();running=true;paused=false;keys={};remote={};$('shade').textContent='';controls();beep(770)
 }
 function finish(){
  running=false;keys={};controls()
