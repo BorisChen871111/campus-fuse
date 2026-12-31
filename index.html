@@ -24,7 +24,7 @@ dialog{color:white;width:min(400px,94vw);padding:24px}dialog::backdrop{backgroun
 #roster div{background:#30314f;border-left:4px solid;border-radius:6px;padding:6px 8px;font-size:14px}
 #roster span{display:block;font-size:12px;color:#e8e8ff}
 @media(max-width:600px){#roster div{font-size:11px;padding:4px}#roster span{font-size:11px}.bar{font-size:11px}}
-</style><link rel="stylesheet" href="classic.css?v=5">
+</style><link rel="stylesheet" href="classic.css?v=6">
 <main>
 <header><div class="row"><canvas id="logo" width="40" height="40"></canvas><img src="crest.png" id="crest" alt=""><h1>終極 <em>Online</em></h1><small>非官方懷舊版</small></div><div class="row"><button id="sound">音效 開</button><button id="help">玩法說明</button></div></header>
 <div class="grid"><article>
@@ -40,15 +40,15 @@ dialog{color:white;width:min(400px,94vw);padding:24px}dialog::backdrop{backgroun
 </article>
 <aside><section id="clockPanel"><img src="crest.png" alt=""><div id="sideClock"></div><strong id="sideMode"></strong></section><div id="roster"></div><section id="bossMeters"></section>
 <div class="hero"><small id="player">PLAYER 01</small><div class="row"><button id="prev" aria-label="上一位">◀</button><canvas id="portrait" width="160" height="160"></canvas><button id="next" aria-label="下一位">▶</button></div><strong id="heroName"></strong><p id="skill"></p></div>
-<div><label>對戰模式<select id="mode"><option>生存亂鬥</option><option>擊殺競賽</option><option>晶石奪寶</option><option>雙塔攻防</option><option>三命死鬥</option><option>組隊搶救</option><option selected>魔王挑戰</option></select></label><p id="desc"></p></div>
-<label>選擇場地<select id="arena"><option>森林庭園</option><option selected>木板擂台</option><option>灰磚廣場</option></select></label>
+<div><label>對戰模式<select id="mode"><option>生存亂鬥</option><option>擊殺競賽</option><option>晶石奪寶</option><option selected>雙塔攻防</option><option>三命死鬥</option><option>組隊搶救</option><option>魔王挑戰</option></select></label><p id="desc"></p></div>
+<label>選擇場地<select id="arena"><option>森林庭園</option><option>木板擂台</option><option>灰磚廣場</option><option selected>電流基地</option></select></label>
 <button id="net">雙人連線</button><button id="start">▶ 開始對戰</button>
 </aside></div>
 <footer><span><kbd>WASD</kbd> / <kbd>方向鍵</kbd> 移動　<kbd>Space</kbd> 放彈　<kbd>E</kbd> 技能　<kbd>Q</kbd> 急救　<kbd>P</kbd> 暫停</span><span id="record"></span></footer>
 </main>
-<dialog id="info"><h2>對戰手冊</h2><p>魔王挑戰由三人合作。三分鐘內用冰彈擊倒兩名魔王。避開紅色預警和自己的冰刺，每人三條命，按 Q 或急救按鈕回復一命，每局限兩次。全隊出局或逾時即失敗。</p><p>跟著頭上的黃色箭頭移動。放下炸彈後，趕快躲到轉角！兩秒後火焰會沿十字擴散，也會引爆其他炸彈。自己也會受傷。</p><p>炸開木箱，撿取紅色火力、藍色彈量和黃色加速道具。角色技能冷卻 9 秒，護盾可擋一次爆炸。</p><p>奪寶時撿紫晶得分。攻防時藍隊守左、紅隊守右，炸中敵塔三次獲勝。擊殺、攻防與奪寶會在出局兩秒後復活。</p><p>死鬥每人三條命，時間到比剩餘命數。搶救時沿著腳下的隊色找隊友，六秒內走到受困隊友的光圈即可救援。全隊受困或出局就輸，時間到比能行動的人數。平手算和局。</p><p>連線時由房主選擇場地和模式，訪客操作 2P。連線局無法暫停。</p><button onclick="this.parentNode.close()">知道了</button></dialog>
-<dialog id="room"><h2>雙人連線</h2>兩人各用一台裝置，魔王戰另有一名電腦隊友，其他模式另有兩名電腦玩家。使用 PeerJS 公共配對服務，請只與信任的朋友分享房號。<p id="msg"></p><button id="host">建立房間</button><input id="code" placeholder="輸入朋友的房號" maxlength="8"><div class="row"><button id="join">加入房間</button><button id="closeRoom">取消</button></div></dialog>
-<script src="peer.js"></script><script src="raid.js?v=5"></script><script src="game.js?v=5"></script><script src="network.js?v=5"></script><script src="visual.js?v=5"></script><script src="art.js?v=51"></script></html>
+<dialog id="info"><h2>對戰手冊</h2><p>魔王挑戰由三人合作。三分鐘內用冰彈擊倒兩名魔王。避開紅色預警和自己的冰刺，每人三條命，按 Q 或急救按鈕回復一命，每局限兩次。全隊出局或逾時即失敗。</p><p>跟著頭上的黃色箭頭移動。放下炸彈後，趕快躲到轉角！兩秒後火焰會沿十字擴散，也會引爆其他炸彈。自己也會受傷。</p><p>炸開木箱，撿取紅色火力、藍色彈量和黃色加速道具。角色技能冷卻 9 秒，護盾可擋一次爆炸。</p><p>奪寶時撿紫晶得分。電流基地下方六格顯示場上炸彈，空白鍵放彈，E 施放技能。電流基地為四對四，藍隊守右上、紅隊守左下。其他攻防場地藍隊守左、紅隊守右，炸中敵塔三次獲勝。擊殺、攻防與奪寶會在出局兩秒後復活。</p><p>死鬥每人三條命，時間到比剩餘命數。搶救時沿著腳下的隊色找隊友，六秒內走到受困隊友的光圈即可救援。全隊受困或出局就輸，時間到比能行動的人數。平手算和局。</p><p>連線時由房主選擇場地和模式，訪客操作 2P。連線局無法暫停。</p><button onclick="this.parentNode.close()">知道了</button></dialog>
+<dialog id="room"><h2>雙人連線</h2>兩人各用一台裝置，魔王戰另有一名電腦隊友，電流基地另有六名電腦玩家，其餘模式另有兩名電腦玩家。使用 PeerJS 公共配對服務，請只與信任的朋友分享房號。<p id="msg"></p><button id="host">建立房間</button><input id="code" placeholder="輸入朋友的房號" maxlength="8"><div class="row"><button id="join">加入房間</button><button id="closeRoom">取消</button></div></dialog>
+<script src="peer.js"></script><script src="raid.js?v=6"></script><script src="circuit.js?v=6"></script><script src="game.js?v=6"></script><script src="network.js?v=6"></script><script src="visual.js?v=6"></script><script src="art.js?v=6"></script></html>
 
 
 

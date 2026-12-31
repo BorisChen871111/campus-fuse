@@ -104,3 +104,29 @@ meter{display:block;width:65%;height:17px}
 #bossMeters meter{width:100%;height:13px}
 #bossMeters .bossIcon{grid-row:1/3}
 @media(max-width:850px){body.play #bossMeters:not(:empty){grid-template-columns:1fr 1fr}}
+.bossIcon.b1{background-position:0 0;transform:scaleX(-1)}
+#clockPanel img{display:none}
+#clockPanel:before{content:'';display:block;width:85px;height:85px;margin:auto;background:url(tiles.png) -531px 0 no-repeat;clip-path:inset(0 7px 6px 0)}
+body.lab.play #roster div{border-radius:0;padding-top:4px;padding-bottom:4px}
+body.lab.play #roster{gap:2px}
+body.lab.play #roster span{color:#a4ff48;text-shadow:1px 1px 1px #1b0d01}
+body.lab.play #roster div:nth-child(odd){color:#101a9e}
+body.lab.play #roster div:nth-child(even){color:#920b09}
+@media(min-width:851px){
+body.lab.play main{max-width:min(1060px,126vh)}
+body.lab.play aside{gap:2px}
+body.lab.play .bar{font-size:12px}
+body.lab.play #clockPanel{display:grid;grid-template-columns:1fr auto;align-items:center}
+body.lab.play #clockPanel:before{grid-column:1/3}
+body.lab.play #sideClock{font-size:34px}
+body.lab.play #sideMode{font-size:15px}
+body.lab.play #start{padding:6px}
+}
+@media(max-width:850px){body.lab.play #roster{grid-template-columns:repeat(4,1fr)}body.lab.play #roster div{font-size:9px;white-space:nowrap}}
+body.play.lab #belt{padding:0}
+body.play.lab #belt canvas{min-width:0}
+@media(min-width:851px){
+body.lab.play main{max-width:min(1060px,115vh)}
+body.lab.play #roster div{padding:clamp(3px,.9vh,11px) 0 clamp(3px,.9vh,11px) 64px}
+body.lab.play #roster canvas{height:100%;max-width:60px}
+}

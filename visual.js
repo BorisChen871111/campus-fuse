@@ -96,7 +96,7 @@ function battlefield(t){
 function hud(me){
  const modeText=mode.options[s.m].text
  const timer=$('timer').textContent
- const state=[timer,modeText,me.id,me.med,me.n,me.r,me.v,Math.ceil(me.cd),s.boss?.map(b=>b.hp)].join('/')
+ const state=[s.lab,timer,modeText,me.id,me.med,me.n,me.r,me.v,Math.ceil(me.cd),s.boss?.map(b=>b.hp)].join('/')
  if($('sideClock').dataset.state===state)return
  $('sideClock').dataset.state=state
  $('sideClock').textContent=timer
@@ -104,7 +104,7 @@ function hud(me){
  $('bossMeters').replaceChildren()
  for(const [j,b] of (s.boss||[]).entries()){
   const row=document.createElement('div')
-  row.innerHTML='<i class="bossIcon b'+j+'"></i><b>'+['赤銅匠','銀鎚客'][j]+'</b><meter min="0" max="8" value="'+Number(b.hp)+'"></meter>'
+  row.innerHTML='<i class="bossIcon b'+j+'"></i><b>'+['黃衣魔王 Ⅰ','黃衣魔王 Ⅱ'][j]+'</b><meter min="0" max="8" value="'+Number(b.hp)+'"></meter>'
   $('bossMeters').append(row)
  }
  $('belt').innerHTML='<span>🔥 ×'+Number(me.r)+'</span><span><i class="orbIcon"></i> ×'+Number(me.n)+'</span><span>👟 ×'+(1+Number(me.v))+'</span><span> E '+skills[me.id].split(' ')[0]+' '+(me.cd?Math.ceil(me.cd)+'s':'就緒')+'</span>'

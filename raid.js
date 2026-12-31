@@ -25,7 +25,7 @@ function raidStep(dt){
   if(b.wind>0){
    b.wind-=dt
    if(b.wind<=0){
-    for(const i of b.zone)s.fire.push({i,j:-1,t:.33,enemy:true})
+    for(const i of b.zone)s.fire.push({i,j:-1,t:.33,enemy:true,core:i===b.i})
     b.zone=[];b.delay=.45;b.attack=2.35;beep(100,.3)
    }
    continue
@@ -57,7 +57,8 @@ function raidDraw(t){
   shadow(0,17,36)
   if(b.ice)c.filter='hue-rotate(160deg) brightness(1.4)'
   else if(b.hit>.4)c.filter='brightness(1.8)'
-  paintSprite(fx,j,0,-12+Math.sin(t+j)*1.4,b.wind?80:70)
+  if(j)c.scale(-1,1)
+  paintSprite(fx,0,0,-12+Math.sin(t+j)*1.4,b.wind?92:82)
   c.restore()
   rect(x-23,y-54,46,6,ink);rect(x-21,y-53,42*b.hp/8,4,'#9af54e')
  }

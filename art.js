@@ -76,7 +76,7 @@ function tile(i,x,y,g,t){
  pickup(k,x+20,h)
  }
 }
-const cards=Array.from({length:4},()=>{
+const cards=Array.from({length:8},()=>{
  const card=document.createElement('div')
  $('roster').append(card)
  return card
@@ -85,22 +85,18 @@ function draw(t){
  let me=s.p[+guest]
  c=$('portrait').getContext('2d');c.clearRect(0,0,160,160);hero(80,80,me.id,t,150)
  c=field.getContext('2d')
- c.setTransform(2,0,0,2,0,0);battlefield(t)
+ const width=s.lab?1200:1360
+ if(field.width!==width)field.width=width
+ document.body.classList.toggle('lab',!!s.lab)
+ if(s.lab){c.setTransform(2,0,0,2,-80,-80);labBoard(t)}
+ else{c.setTransform(2,0,0,2,0,0);battlefield(t)}
  if(!running){
   $('mini').getContext('2d').drawImage(field,0,0,340,260)
   lobby(me)
  }
- for(let b of s.b)orb(b.i%17*40+20,Math.floor(b.i/17)*40+23,12+Math.round(Math.sin(t*5)))
- for(let f of s.fire){
- let x=f.i%17*40+20,y=Math.floor(f.i/17)*40+20
- c.save()
- if(!s.boss)c.filter='hue-rotate(180deg) saturate(2)'
- c.globalAlpha=Math.min(1,f.t*10)
- c.shadowColor='#eafcff';c.shadowBlur=10
- paintSprite(fx,3,x,y-6,40+17*Math.sin(Math.min(1,f.t/.36)*Math.PI))
- c.restore()
- }
- cards[3].hidden=!!s.boss
+ for(let b of s.b)pulseBomb(b,t)
+ for(let f of s.fire)blast(f,t)
+ cards.forEach((card,i)=>card.hidden=i>=s.p.length)
  $('med').hidden=!running||!s.boss
  if(s.boss){
   raidDraw(t)
@@ -112,14 +108,14 @@ function draw(t){
  let teamMode=s.m===3||s.m===5
  card.style.borderColor=colors[teamMode?1-team(p):p.id]
  let status=p.dead>100?'出局':p.trap?'求救 '+Math.ceil(p.trap)+' 秒':p.dead?'復活 '+Math.ceil(p.dead)+' 秒':s.m===4||s.boss?'♥'.repeat(p.lives):s.m===1||s.m===2?p.points+' 分':teamMode?(team(p)?'紅隊':'藍隊'):'火 '+p.r+' · 彈 '+p.n
- let html=(p===me?'你':p.j===1&&conn?'2P':'CPU')+' '+names[p.id]
- if(card.dataset.state!==html+status&&cast.complete&&cast.naturalWidth){
+ let html=(p===me?'你':p.j===1&&conn?'2P':'CPU')+' '+(p.j>=4?'隊員 '+(p.j+1):names[p.id])
+ if(card.dataset.state!==html+status&&atlas.complete&&atlas.naturalWidth){
   card.dataset.state=html+status
   card.textContent=html
   const avatar=document.createElement('canvas')
   avatar.width=avatar.height=104
   const ctx=c;c=avatar.getContext('2d')
-  paintSprite(cast,p.id,52,81,173);c=ctx
+  stamp(...heads[p.id],36,38,0,0,104,104);c=ctx
   card.prepend(avatar)
   const detail=document.createElement('span')
   detail.textContent=status
@@ -143,20 +139,20 @@ function draw(t){
   c.beginPath();c.ellipse(x,y+12,20,8,0,0,Math.PI*2);c.stroke();c.restore()
  }
  c.save()
- c.translate(x,y-9)
+ c.translate(x,s.lab&&y<80?y+6:y-9)
  if(p.from&&p.i-p.from===1)c.scale(-1,1)
- hero(0,0,p.id,t)
+ streetPlayer(p,t)
  c.restore()
  c.save();c.textAlign='center';c.font='900 12px Microsoft JhengHei';c.lineWidth=2.6;c.strokeStyle='#34150e'
  c.fillStyle=p===me?'#ffec59':'#fff5d9'
- const tag=(p===me?'▼ ':'')+names[p.id]
- c.strokeText(tag,x,y-39);c.fillText(tag,x,y-39);c.restore()
+ const tag=(p===me?'▼ ':'')+(s.lab&&p.j>=4?'隊員 '+(p.j+1):names[p.id])
+ const ty=s.lab&&y<90?y+38:y-39;c.strokeText(tag,x,ty);c.fillText(tag,x,ty);c.restore()
  if(teamMode)rect(x-13,y+17,26,4,colors[1-team(p)])
  }
  $('timer').textContent=[Math.floor(Math.ceil(s.t)/60),Math.ceil(s.t)%60].map(n=>String(n).padStart(2,0)).join(':')
  $('mapname').textContent='◆ '+arena.options[s.a].text+(running?'  '+(me.trap?'求救 '+Math.ceil(me.trap):me.dead?(me.dead<100?'復活 '+Math.ceil(me.dead):'觀戰中'):me.cd?'技能 '+Math.ceil(me.cd)+'s':'技能就緒'):'')
- if(running)hud(me)
- $('stats').textContent=running?(s.boss?'魔王 '+s.boss.map(b=>b.hp).join(' / '):s.m===4?'三命死鬥':s.m===3||s.m===5?'藍 '+s.hp[0]+' ｜ 紅 '+s.hp[1]:s.m?'得分 '+s.p.map(p=>p.points).join(' / '):'存活 '+s.p.filter(p=>!p.dead).length+' 人'):conn?'2P ＋ 2 電腦':'1P ＋ 3 電腦'
+ if(running){hud(me);if(s.lab)loadout(me)}
+ $('stats').textContent=running?(s.boss?'魔王 '+s.boss.map(b=>b.hp).join(' / '):s.m===4?'三命死鬥':s.m===3||s.m===5?'藍 '+s.hp[0]+' ｜ 紅 '+s.hp[1]:s.m?'得分 '+s.p.map(p=>p.points).join(' / '):'存活 '+s.p.filter(p=>!p.dead).length+' 人'):conn?'2P ＋ '+(s.p.length-2)+' 電腦':'1P ＋ '+(s.p.length-1)+' 電腦'
 }
 c=$('logo').getContext('2d');bomb(18,23,16)
 const seats=names.map((name,id)=>{
