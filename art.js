@@ -49,6 +49,14 @@ function tile(i,x,y,g,t){
  rect(x,y,40,40,pal[(u+v)%2])
  if(z<9){rect(x+z*3+4,y+13,3,4,pal[2]);rect(x+z*3+8,y+11,2,4,pal[2])}
  if(u===8||v===6)rect(x+(u===8?18:0),y+(v===6?18:0),u===8?4:40,v===6?4:40,'#ffffff55')
+ if(s.boss&&a===1&&g===9){
+ rect(x,y,40,40,'#451c09')
+ rect(x+1,y+1,38,38,'#8f4316')
+ rect(x+3,y+3,34,34,'#b9621a')
+ rect(x+4,y+4,32,4,'#ed9d42')
+ circle(x+20,y+20,5,'#623110');circle(x+19,y+19,3,'#ffca69')
+ return
+ }
  if(g===9){
  rect(x,y,40,40,'#376274');rect(x,y+3,40,30,'#6686a1');rect(x+3,y+5,34,20,'#9fc1ce')
  if((u+v)%3!==1){
@@ -73,11 +81,23 @@ function tile(i,x,y,g,t){
  if(g===0&&z%2)rect(x,y,40,40,'#324e1720')
  if(g===1||g===2)rect(x,y+37,40,3,'#23390044')
  }
+ if(s.boss&&a===1&&g===2&&[18,32,188,202].includes(i)){
+ rect(x,y,40,40,'#cb935c')
+ circle(x+20,y+21,20,'#552e15');circle(x+20,y+17,19,'#f7ae4c');circle(x+20,y+15,17,'#383542');circle(x+17,y+12,11,'#5a5962')
+ return
+ }
+ if(s.boss&&a===1&&g===2){rect(x+3,y+2,34,30,'#744628');rect(x+5,y+3,30,26,'#e4b784');rect(x+7,y+5,26,22,'#bb8048')}
  if(a&&g===0){
  rect(x,y,40,40,a===1?'#935a39':'#8e8986')
  rect(x+1,y+1,39,39,a===1?'#cc9461':'#bab7b1')
  rect(x+1,y+1,39,2,'#ffffff36')
- if(a===1)for(let k=1;k<4;k++){rect(x+10*k,y,1,40,'#87513988');rect(x+10*k+1,y,1,40,'#ffe0af80')}
+ if(s.boss&&a===1){
+ rect(x,y,40,40,'#ce9660')
+ for(let k=0;k<2;k++){
+  rect(x+k*20,y,2,40,'#a76e42');rect(x+k*20+2,y,1,40,'#e5b279')
+  rect(x+k*20,y+(u*13+v*5+20*k)%40,20,2,'#b07949')
+ }
+ }else if(a===1)for(let k=1;k<4;k++){rect(x+10*k,y,1,40,'#87513988');rect(x+10*k+1,y,1,40,'#ffe0af80')}
  }
  if(g===3){let j=i===103?0:1;rect(x+2,y,36,36,ink);rect(x+6,y+4,28,28,colors[1-j]);star(x+20,y+18,white);rect(x+5,y+33,10*s.hp[j],4,'#ffdb57')}
  if(i in s.items){
@@ -102,13 +122,21 @@ function draw(t){
  for(let b of s.b)bomb(b.i%17*40+20,Math.floor(b.i/17)*40+23,12+Math.round(Math.sin(t*5)))
  for(let f of s.fire){
  let x=f.i%17*40+20,y=Math.floor(f.i/17)*40+20
+ if(s.boss){iceSpike(x,y);continue}
  circle(x,y,19,'#ff6143');circle(x,y,15,'#ffba29');circle(x,y,10,white)
+ }
+ cards[3].hidden=!!s.boss
+ $('med').hidden=!running||!s.boss
+ if(s.boss){
+  raidDraw(t)
+  const msg='✚ 急救 Q ×'+me.med
+  if($('med').textContent!==msg)$('med').textContent=msg
  }
  for(let p of s.p){
  let card=cards[p.j]
  let teamMode=s.m===3||s.m===5
  card.style.borderColor=colors[teamMode?1-team(p):p.id]
- let status=p.dead>100?'出局':p.trap?'求救 '+Math.ceil(p.trap)+' 秒':p.dead?'復活 '+Math.ceil(p.dead)+' 秒':s.m===4?'♥'.repeat(p.lives):s.m===1||s.m===2?p.points+' 分':teamMode?(team(p)?'紅隊':'藍隊'):'火 '+p.r+' · 彈 '+p.n
+ let status=p.dead>100?'出局':p.trap?'求救 '+Math.ceil(p.trap)+' 秒':p.dead?'復活 '+Math.ceil(p.dead)+' 秒':s.m===4||s.boss?'♥'.repeat(p.lives):s.m===1||s.m===2?p.points+' 分':teamMode?(team(p)?'紅隊':'藍隊'):'火 '+p.r+' · 彈 '+p.n
  let html=(p===me?'你':p.j===1&&conn?'2P':'CPU')+' '+names[p.id]
  if(card.dataset.state!==html+status){
   card.dataset.state=html+status
@@ -140,7 +168,7 @@ function draw(t){
  if($('belt').textContent!==belt)$('belt').textContent=belt
  $('timer').textContent=[Math.floor(Math.ceil(s.t)/60),Math.ceil(s.t)%60].map(n=>String(n).padStart(2,0)).join(':')
  $('mapname').textContent='◆ '+arena.options[s.a].text+(running?'  '+(me.trap?'求救 '+Math.ceil(me.trap):me.dead?(me.dead<100?'復活 '+Math.ceil(me.dead):'觀戰中'):me.cd?'技能 '+Math.ceil(me.cd)+'s':'技能就緒'):'')
- $('stats').textContent=running?(s.m===4?'三命死鬥':s.m===3||s.m===5?'藍 '+s.hp[0]+' ｜ 紅 '+s.hp[1]:s.m?'得分 '+s.p.map(p=>p.points).join(' / '):'存活 '+s.p.filter(p=>!p.dead).length+' 人'):conn?'2P ＋ 2 電腦':'1P ＋ 3 電腦'
+ $('stats').textContent=running?(s.boss?'魔王 '+s.boss.map(b=>b.hp).join(' / '):s.m===4?'三命死鬥':s.m===3||s.m===5?'藍 '+s.hp[0]+' ｜ 紅 '+s.hp[1]:s.m?'得分 '+s.p.map(p=>p.points).join(' / '):'存活 '+s.p.filter(p=>!p.dead).length+' 人'):conn?'2P ＋ 2 電腦':'1P ＋ 3 電腦'
 }
 c=$('logo').getContext('2d');bomb(18,23,16)
 const seats=names.map((name,id)=>{
@@ -156,7 +184,7 @@ function lobby(me){
   const j=s.p.findIndex(p=>p.id===id)
   btn.classList.toggle('active',id===me.id)
   btn.disabled=guest
-  const label=id===me.id?'★ '+(guest?'2P':'1P'):j===0?'房主':j===1&&conn?'2P':'電腦'
+  const label=j<0?'可選':id===me.id?'★ '+(guest?'2P':'1P'):j===0?'房主':j===1&&conn?'2P':'電腦'
   if(btn.firstChild.textContent!==label)btn.firstChild.textContent=label
   c=btn.querySelector('canvas').getContext('2d')
   c.clearRect(0,0,160,160);hero(80,80,id,0,145)

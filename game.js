@@ -26,15 +26,17 @@ function reset(){
  let x=i%17,y=i/17|0,u=Math.min(x,16-x),v=Math.min(y,12-y)
  s.grid[i]=!u||!v?9:!(x%2||y%2)?2:u+v<=4||x===8||y===6?0:((x*37+y*19+x*y*7+a*11)%13<6?1:0)
  }
+ if(m===6)setupRaid()
  if(m===3){s.grid[103]=s.grid[117]=3}
  if(m===2)for(let i of [59,110,161])s.items[i]=3
- $('desc').textContent=['躲開爆炸，活到最後！','可復活，先擊倒 5 人獲勝。','搶先收集 5 顆紫晶。','兩人一隊，炸毀對方的塔。','每人三條命，最後倖存者勝。','藍隊合作！六秒內碰觸受困隊友即可救援。'][m]
+ $('desc').textContent=['躲開爆炸，活到最後！','可復活，先擊倒 5 人獲勝。','搶先收集 5 顆紫晶。','兩人一隊，炸毀對方的塔。','每人三條命，最後倖存者勝。','藍隊合作！六秒內碰觸受困隊友即可救援。','三人合作擊倒雙魔王！閃避紅色區域，Q 急救。'][m]
  $('heroName').textContent=names[chosen];$('skill').textContent=skills[chosen]
 }
 function preview(){if(!running&&!guest){$("shade").textContent="";friend=(chosen+1)%4;reset();if(conn?.open)send({preview:s})}}
 $('prev').onclick=()=>{chosen=(chosen+3)%4;preview()}
 $('next').onclick=()=>{chosen=(chosen+1)%4;preview()}
-mode.onchange=arena.onchange=preview
+arena.onchange=preview
+mode.onchange=()=>{if(mode.selectedIndex===6)arena.selectedIndex=1;preview()}
 reset()
 function rays(i,r){
  let cells=[i]
@@ -53,10 +55,11 @@ function drop(p){
 function power(p){
  if(p.cd>0)return
  p.cd=9;p.buff=[9,0,4,5][p.id];beep(1100,.23)
+ if(p.id===1&&s.boss)for(let b of s.boss)b.ice=1.5
  if(p.id===1)for(let q of s.p)if(enemy(p,q)&&!q.dead)q.ice=1.5
 }
 function team(p){return s.m===5?Math.floor(p.j/2):p.j%2}
-function enemy(p,q){return s.m===5?team(p)!==team(q):s.m===3?p.j%2!==q.j%2:p!==q}
+function enemy(p,q){return s.boss?false: s.m===5?team(p)!==team(q):s.m===3?p.j%2!==q.j%2:p!==q}
 function explode(b){
  s.b.splice(s.b.indexOf(b),1);beep(145,.25)
  for(let i of rays(b.i,b.r)){
@@ -88,7 +91,8 @@ function bot(p){
  for(let b of s.b)for(let i of rays(b.i,b.r))bad.add(i)
  let routes=dirs.slice().sort(()=>Math.random()-.5),seen=new Set([p.i]),queue=[[p.i,0,0]]
  let rescue=s.m===5?s.p.find(q=>!enemy(p,q)&&q.trap):null
- let targets=s.p.filter(q=>enemy(p,q)&&!q.dead&&!q.trap).map(q=>q.i)
+ if(s.boss)for(let b of s.boss)for(let i of b.zone)bad.add(i)
+ let targets=s.boss?s.boss.filter(b=>b.hp).map(b=>b.i):s.p.filter(q=>enemy(p,q)&&!q.dead&&!q.trap).map(q=>q.i)
  if(s.m===3)targets.unshift(p.j%2?103:117)
  let best=-Infinity,move=0
  for(let [i,d,n] of queue){
@@ -114,6 +118,7 @@ function tick(dt){
  s.fire=s.fire.filter(f=>(f.t-=dt)>0)
  for(let b of s.b)b.t-=dt
  let b;while(b=s.b.find(z=>z.t<=0))explode(b)
+ if(s.boss)raidStep(dt)
  for(let p of s.p){
  for(let k of ['wait','cd','buff','ice','inv'])p[k]=Math.max(0,p[k]-dt)
  if(p.trap){
@@ -126,6 +131,8 @@ function tick(dt){
  if(!p.ice){
  if(k?.Space)drop(p)
  if(k?.KeyE)power(p)
+ if(s.boss&&p.med&&p.lives<3&&(k?k.KeyQ&&!p.used:p.lives===1)){p.lives++;p.med--;beep(990)}
+ p.used=!!k?.KeyQ
  if(!p.wait){
  let d=k?(k.ArrowLeft||k.KeyA?-1:k.ArrowRight||k.KeyD?1:k.ArrowUp||k.KeyW?-17:k.ArrowDown||k.KeyS?17:0):bot(p)
  if(d&&can(p.i+d)){p.from=p.i;p.i+=d;p.step=p.wait=(k ? .157:.222)-p.v*.019-(p.id===2&&p.buff ? .061:0)}
@@ -136,9 +143,9 @@ function tick(dt){
  if(p.id===0&&p.buff){p.buff=0;p.inv=1;continue}
  p.buff=0;p.wait=0
  if(s.m===5)p.trap=6
- else if(s.m===4)p.dead=--p.lives?2:999
+ else if(s.m===4||s.boss)p.dead=--p.lives?2:999
  else p.dead=s.m?2:999
- if(enemy(p,s.p[f.j])&&s.m===1)s.p[f.j].points++
+ if(s.m===1&&enemy(p,s.p[f.j]))s.p[f.j].points++
  continue
  }
  if(!f&&p.i in s.items){
@@ -155,6 +162,11 @@ function tick(dt){
    p.trap=0;p.inv=2;p.ice=0;beep(1250,.25)
   }
   s.hp=[0,1].map(j=>s.p.filter(p=>!p.dead&&!p.trap&&team(p)===j).length)
+ }
+ if(s.boss){
+  const won=s.boss.every(b=>!b.hp)
+  if(won||!s.t||s.p.every(p=>!p.lives)){s.winner=won?0:1;finish()}
+  return
  }
  let alive=s.p.filter(p=>!p.dead)
  let lastLife=s.m===4&&s.p.filter(p=>p.lives).length<=1
@@ -176,8 +188,8 @@ function begin(){
 }
 function finish(){
  running=false;keys={};controls()
- let w=s.winner,win=w===(s.m===5?0:Number(guest))
- $('shade').textContent=w==null?'本局已結束':w<0?'平手！':win?'★ 你獲勝了！':s.m===3||s.m===5?'對方隊伍獲勝':names[s.p[w].id]+' 獲勝！'
+ let w=s.winner,win=w===(s.m===5||s.boss?0:Number(guest))
+ $('shade').textContent=w==null?'本局已結束':s.boss?(win?'★ 挑戰成功！':'挑戰失敗，再試一次！'):w<0?'平手！':win?'★ 你獲勝了！':s.m===3||s.m===5?'對方隊伍獲勝':names[s.p[w].id]+' 獲勝！'
  if(w!=null){record[1]++;if(win)record[0]++;score();try{localStorage.fuseRecord=JSON.stringify(record)}catch{}}
  if(!guest)send({end:s})
 }
@@ -186,7 +198,7 @@ function pause(){if(!running||conn)return;keys={};paused=!paused;$('shade').text
 $('shade').onclick=()=>{if(paused)pause();else if(!running){$('shade').textContent='';preview()}}
 function press(code,v){
   if(!running||paused)return
- if(v&&['Space','KeyE','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyS','KeyW'].includes(code)){
+ if(v&&['Space','KeyQ','KeyE','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyS','KeyW'].includes(code)){
   keys[code]=true
   const captured=keys
   const token=++serial
@@ -203,7 +215,7 @@ function press(code,v){
 onkeydown=e=>{
  if(e.repeat||!running||document.querySelector('dialog[open]'))return
  if(e.code==='KeyP'&&!e.repeat)pause()
- if(/^(Arrow|Space|Key[WASDE])/.test(e.code)){e.preventDefault();press(e.code,true)}
+ if(/^(Arrow|Space|Key[WASDEQ])/.test(e.code)){e.preventDefault();press(e.code,true)}
 }
 onkeyup=e=>{if(running&&keys[e.code])press(e.code,false)}
 onblur=()=>{keys={};if(guest)send({keys});if(!paused)pause()}

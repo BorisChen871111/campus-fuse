@@ -63,3 +63,6 @@ body{min-height:100vh;margin:0;display:flow-root}
 }
 @media(pointer:coarse) and (min-width:851px){.play main{width:min(1080px,95vw,calc(105vh + 25px))}}
 @media(max-width:850px){footer span:first-child{display:none}footer{justify-content:center;margin:12px 0}}
+#med{float:right;padding:6px 10px;font-size:14px;touch-action:none}
+@media(max-width:850px){#med{font-size:11px;padding:5px 2px}#belt{font-size:10px;padding:6px 0}.play #roster:has([hidden]){grid-template-columns:repeat(3,1fr)}}
+@media(max-width:850px){body.play aside>#roster{display:grid;margin:0}}
