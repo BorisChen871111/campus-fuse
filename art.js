@@ -113,7 +113,7 @@ function draw(t){
  card.style.borderColor=colors[teamMode?1-team(p):p.id]
  let status=p.dead>100?'出局':p.trap?'求救 '+Math.ceil(p.trap)+' 秒':p.dead?'復活 '+Math.ceil(p.dead)+' 秒':s.m===4||s.boss?'♥'.repeat(p.lives):s.m===1||s.m===2?p.points+' 分':teamMode?(team(p)?'紅隊':'藍隊'):'火 '+p.r+' · 彈 '+p.n
  let html=(p===me?'你':p.j===1&&conn?'2P':'CPU')+' '+names[p.id]
- if(card.dataset.state!==html+status&&cast.naturalWidth){
+ if(card.dataset.state!==html+status&&cast.complete&&cast.naturalWidth){
   card.dataset.state=html+status
   card.textContent=html
   const avatar=document.createElement('canvas')
@@ -189,3 +189,4 @@ function frame(now){
  draw(now*.005);requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)
+
