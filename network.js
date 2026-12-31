@@ -36,7 +36,7 @@ function connect(client){
  let id=client?$('code').value.trim().toUpperCase():crypto.getRandomValues(new Uint32Array(1))[0].toString(36).toUpperCase().padStart(7,'0')
  if(!/^[0-9A-Z]{7}$/.test(id)){msg.textContent='請輸入 7 碼房號';return}
  $('host').disabled=$('join').disabled=true;msg.textContent='連線中…'
- let name='campus-fuse-v7-'+id
+ let name='campus-fuse-v8-'+id
  let current=peer=new Peer(client?undefined:name,{config:{iceServers:[{urls:'stun:stun.l.google.com:19302'}]}})
  function fail(){if(current===peer){disconnect();msg.textContent='無法連線，請確認房號與網路後重試。'}}
  current.on('error',fail)

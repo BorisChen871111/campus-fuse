@@ -63,7 +63,8 @@ function labBoard(t){
 const heads=[[521,205],[521,287],[521,372],[521,247]]
 function streetPlayer(p,f){
  c.save()
- c.translate(0,-Math.sin(f*Math.PI)*.85)
+ const stride=Math.sin(f*Math.PI)
+ c.translate(0,-Math.abs(stride)*1.2)
  const suit=s.lab&&p.j>=4
  if(suit){
   const wings=p.j%2===1
@@ -72,8 +73,17 @@ function streetPlayer(p,f){
   const path=wings?'M-13 -17L-29 -28L-27 -5L-15 3L-22 12L-9 9L-9 26L13 26L20 17L16 4L29 -11L30 -31L10 -19Z':'M-18 -12L-22 -29L-15 -29L-8 -20L8 -20L16 -29L23 -29L17 -12L23 3L13 6L19 19L10 27L-12 27L-10 10L-21 3Z'
   c.clip(new Path2D(path));stamp(...a,wings?-30:-24,-30,wings?60:48,58)
  }else{
+  // Alternate the feet with distance travelled rather than an idle timer.
+  for(const side of [-1,1]){
+   c.save()
+   c.translate(side*5+stride*side*2,18+Math.min(0,side*stride*4))
+   c.rotate(side*stride*.35)
+   rect(-4,-2,8,9,'#42212a');rect(-3,0,6,4,'#955739')
+   rect(-4,5,9,2,'#301b20');rect(-3,4,6,1,'#ffda8d')
+   c.restore()
+  }
   c.save()
-  c.clip(new Path2D('M-11 7L11 7L13 16L8 19L10 26L1 26L0 22L-3 26L-10 26L-7 19L-13 16Z'))
+  c.clip(new Path2D('M-11 7L11 7L13 16L8 19L-8 19L-13 16Z'))
   stamp(144,90,26,22,-13,6,26,22);c.restore()
   c.save()
   c.clip(new Path2D('M-18 3Q-23 -22 -4 -25L0 -28L5 -25Q23 -23 18 3L12 4Q0 18 -12 4Z'))

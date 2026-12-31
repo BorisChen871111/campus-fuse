@@ -84,10 +84,11 @@ const cards=Array.from({length:8},()=>{
 // Keep the path through corners even when two network updates arrive together.
 const tracks=new Map()
 let sampleAge=0,frameTime=0
-function resetMotion(){tracks.clear();sampleAge=0}
+function resetMotion(){tracks.clear();paths.clear();sampleAge=0}
 function receiveMotion(state){
  sampleAge=0
  for(const p of state.p){
+  if(p.x!=null){rememberPlayer(p);continue}
   const track=tracks.get(p.j)
   if(!track||p.dead||p.trap||track.dead){
    tracks.set(p.j,{cell:p.dead?p.i:p.wait&&p.step?p.from:p.i,path:[],dead:p.dead})
@@ -104,6 +105,7 @@ function receiveMotion(state){
  }
 }
 function playback(p){
+ if(p.x!=null)return samplePlayer(p)
  const tr=tracks.get(p.j)
  if(!tr)return p
  if(!tr.path.length)return {...p,wait:0}
@@ -124,6 +126,7 @@ function playback(p){
  return {...p,wait:0}
 }
 function motionPoint(p){
+ if(p.x!=null)return {x:p.x*40+20,y:p.y*40+19,f:p.walk?p.stride/Math.PI:0}
  const remaining=p.step?Math.max(0,p.wait)/p.step:0
  const f=p.from?Math.min(1,remaining):0
  const x=p.i%17+(f?(p.from%17-p.i%17)*f:0)
@@ -152,7 +155,7 @@ function draw(t){
   const msg='✚ 急救 Q ×'+me.med
   if($('med').textContent!==msg)$('med').textContent=msg
  }
- for(let p of s.p){
+ for(let p of [...s.p.filter(q=>q!==me),me]){
  let card=cards[p.j]
  let teamMode=s.m===3||s.m===5
  card.style.borderColor=colors[teamMode?1-team(p):p.id]
@@ -178,6 +181,11 @@ function draw(t){
   rect(x-19,y+20,Math.ceil(38*p.trap/6),4,'#fff375')
   star(x,y-27,'#ff4558')
  }
+ if(p===me&&!p.dead){
+  const cellX=p.i%17*40+20,cellY=(p.i/17|0)*40+20
+  c.save();c.lineWidth=1.5;c.strokeStyle='#ffe572b0'
+  c.beginPath();c.roundRect(cellX-18,cellY-18,36,36,6);c.stroke();c.restore()
+ }
  shadow(x,y+17,24)
  if(p.ice||p.buff||p.inv){
   c.save();c.strokeStyle=p.ice?'#61eaff':'#ffec5b';c.lineWidth=2;c.shadowBlur=9;c.shadowColor=c.strokeStyle
@@ -185,8 +193,8 @@ function draw(t){
  }
  c.save()
  c.translate(x,s.lab?Math.max(69,y-9):y-9)
- if(moving.from&&moving.i-moving.from===1)c.scale(-1,1)
- streetPlayer(p,f)
+ if(moving.x!=null?moving.face===1:moving.from&&moving.i-moving.from===1)c.scale(-1,1)
+ streetPlayer(moving,f)
  c.restore()
  c.save();c.textAlign='center';c.font='900 12px Microsoft JhengHei';c.lineWidth=2.6;c.strokeStyle='#34150e'
  c.fillStyle=p===me?'#ffec59':'#fff5d9'

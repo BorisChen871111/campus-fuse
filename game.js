@@ -54,13 +54,6 @@ function can(i){return s.grid[i]===0&&!s.b.some(b=>b.i===i)}
 function stepTime(p,human){
  return Math.max(.120,(human ? .180:.230)-p.v*.014-(p.id===2&&p.buff ? .035:0))
 }
-const moves={ArrowLeft:-1,KeyA:-1,ArrowRight:1,KeyD:1,ArrowUp:-17,KeyW:-17,ArrowDown:17,KeyS:17}
-function direction(k,p){
- const held=Object.keys(moves).filter(code=>k[code]).sort((a,b)=>k[b+'Stamp']-k[a+'Stamp'])
- // Prefer a newly pressed turn but keep travelling until the corner opens.
- for(const code of held)if(can(p.i+moves[code]))return moves[code]
- return 0
-}
 function occupied(p){
  return p.step&&p.wait>p.step/2?p.from:p.i
 }
@@ -139,29 +132,34 @@ function tick(dt){
  let b;while(b=s.b.find(z=>z.t<=0))explode(b)
  if(s.boss)raidStep(dt)
  for(let p of s.p){
+ const k=!p.j?keys:p.j===1&&conn?remote:null
+ if(k&&(p.dead||p.trap||p.ice))p.seenPress=k.lastDirection||0
  const carry=p.wait>0?Math.max(0,dt-p.wait):0
- for(let k of ['wait','cd','buff','ice','inv'])p[k]=Math.max(0,p[k]-dt)
+ for(let k of ['wait','cd','buff','ice','inv','repeatBomb'])p[k]=Math.max(0,(p[k]||0)-dt)
  if(p.trap){
   p.trap=Math.max(0,p.trap-dt)
   if(!p.trap)p.dead=999
   continue
  }
- if(p.dead){p.dead=Math.max(0,p.dead-dt);if(!p.dead){p.i=p.from=p.home;p.step=p.wait=0;p.inv=2}continue}
- let k=!p.j?keys:p.j===1&&conn?remote:null
+ if(p.dead){p.dead=Math.max(0,p.dead-dt);if(!p.dead){p.i=p.from=p.home;p.step=p.wait=0;if(p.x!=null)centerPlayer(p);p.inv=2}continue}
+ if(p.ice)p.walk=false
  if(!p.ice){
- if(k?.Space)drop(p)
+ if(k)steer(p,k,dt)
+ if(k?.Space&&(p.lastBomb!==k.SpaceStamp||!p.repeatBomb)){
+  drop(p);p.lastBomb=k.SpaceStamp;p.repeatBomb=.165
+ }
  if(k?.KeyE)power(p)
  if(s.boss&&p.med&&p.lives<3&&(k?k.KeyQ&&!p.used:p.lives===1)){p.lives++;p.med--;beep(990)}
  p.used=!!k?.KeyQ
- if(!p.wait){
- const d=k?direction(k,p):bot(p)
+ if(!k&&!p.wait){
+ const d=bot(p)
  if(d&&can(p.i+d)){
   p.from=p.i
   p.i+=d
-  p.step=stepTime(p,!!k)
+  p.step=stepTime(p,false)
   p.wait=p.step-carry
  }
- else if(!k){p.step=0;p.wait=.12}
+ else{p.step=0;p.wait=.12}
  }}
  const cell=occupied(p)
  let f=s.fire.find(z=>z.i===cell&&(!s.lab||p.j===z.j||p.j%2!==z.j%2))
@@ -210,7 +208,7 @@ function controls(){
  start.disabled=guest;start.textContent=guest?'等待房主':running?'結束本局':'▶ 開始對戰'
 }
 function begin(){
- resetMotion();running=true;paused=false;keys={};remote={};$('shade').textContent='';controls();beep(770)
+ resetMotion();if(!guest){centerPlayer(s.p[0]);if(conn)centerPlayer(s.p[1])}running=true;paused=false;keys={};remote={};$('shade').textContent='';controls();beep(770)
 }
 function finish(){
  running=false;keys={};controls()
@@ -224,7 +222,10 @@ function pause(){if(!running||conn)return;keys={};paused=!paused;$('shade').text
 $('shade').onclick=()=>{if(paused)pause();else if(!running){$('shade').textContent='';preview()}}
 function press(code,v){
   if(!running||paused)return
- if(v&&['Space','KeyQ','KeyE','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyS','KeyW'].includes(code)){
+ if(controlsByCode[code]){
+  keys[code]=v
+  if(v)keys.lastDirection=keys[code+'Stamp']=++serial
+ }else if(v&&['Space','KeyQ','KeyE'].includes(code)){
   keys[code]=true
   const captured=keys
   const token=++serial
